@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   Check,
   CheckCircle2,
+  ChevronDown,
   Download,
   Menu,
   MessageCircle,
@@ -11,158 +12,199 @@ import {
   X,
 } from 'lucide-react';
 import {
-  CAPABILITIES,
+  BLOG_POSTS,
   COMPANY_CONTACT,
+  CONTRACT_MODELS,
+  FAQ_ITEMS,
   IMAGES,
-  ISO_STANDARDS,
-  PROJECTS,
+  KUWAIT_ZONES,
+  LABOR_CATEGORIES,
   UI_COPY,
+  type BlogCategory,
+  type BlogPost,
   type Locale,
-  type ProjectItem,
 } from './data/content';
 import { ResilientImage } from './components/ResilientImage';
 import { ProfileModal } from './components/ProfileModal';
-import { ProjectDetailModal } from './components/ProjectDetailModal';
+import { BlogPostModal } from './components/BlogPostModal';
+import { CrewBuilder } from './components/CrewBuilder';
 
-interface RequisitionFormState {
-  firstName: string;
-  lastName: string;
-  email: string;
+interface WorkerRequestForm {
+  fullName: string;
+  company: string;
   phone: string;
-  service: string;
-  headcount: string;
-  details: string;
+  email: string;
+  category: string;
+  workersCount: string;
+  duration: string;
+  notes: string;
 }
 
-const INITIAL_FORM: RequisitionFormState = {
-  firstName: '',
-  lastName: '',
-  email: '',
+const INITIAL_FORM: WorkerRequestForm = {
+  fullName: '',
+  company: '',
   phone: '',
-  service: 'manpower-supply',
-  headcount: '10–25 Personnel',
-  details: '',
+  email: '',
+  category: 'construction-labor',
+  workersCount: '10–25 Workers',
+  duration: 'Monthly / Project',
+  notes: '',
 };
+
+const BLOG_CATEGORIES: BlogCategory[] = ['Hiring Guides', 'Labor Law', 'Operations'];
 
 export default function App() {
   const [locale, setLocale] = useState<Locale>(() => {
     if (typeof window === 'undefined') return 'en';
-    const saved = window.localStorage.getItem('kms-locale');
-    return saved === 'ar' ? 'ar' : 'en';
+    return window.localStorage.getItem('kms-locale') === 'ar' ? 'ar' : 'en';
   });
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [openFaqId, setOpenFaqId] = useState<string>(FAQ_ITEMS[0].id);
 
-  const [activeFilter, setActiveFilter] = useState<string>('All');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [selectedBlogCategory, setSelectedBlogCategory] = useState<string>('All');
+  const [blogSearch, setBlogSearch] = useState('');
+  const [activePost, setActivePost] = useState<BlogPost | null>(null);
 
-  const [form, setForm] = useState<RequisitionFormState>(INITIAL_FORM);
-  const [formError, setFormError] = useState<string>('');
+  const [form, setForm] = useState<WorkerRequestForm>(INITIAL_FORM);
+  const [formError, setFormError] = useState('');
   const [submittedRef, setSubmittedRef] = useState<{
     refId: string;
-    summaryText: string;
+    whatsappMessage: string;
   } | null>(null);
 
   const copy = UI_COPY[locale];
   const isAr = locale === 'ar';
 
+  // Sync HTML lang/dir, dynamic title, canonical URL, and og:url for SEO
   useEffect(() => {
     document.documentElement.lang = locale;
     document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
     window.localStorage.setItem('kms-locale', locale);
-  }, [locale]);
 
-  const filteredProjects = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    return PROJECTS.filter((project) => {
-      const matchesFilter =
-        activeFilter === 'All' ||
-        project.status === activeFilter ||
-        project.sector === activeFilter;
+    document.title = activePost
+      ? `${activePost.title[locale]} | ${copy.brand}`
+      : copy.pageTitle;
 
-      if (!matchesFilter) return false;
+    const canonicalHref = `${window.location.origin}${window.location.pathname}`;
+    let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = document.createElement('link');
+      canonicalLink.rel = 'canonical';
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.href = canonicalHref;
+
+    let ogUrlMeta = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (!ogUrlMeta) {
+      ogUrlMeta = document.createElement('meta');
+      ogUrlMeta.setAttribute('property', 'og:url');
+      document.head.appendChild(ogUrlMeta);
+    }
+    ogUrlMeta.content = canonicalHref;
+  }, [locale, activePost, copy.brand, copy.pageTitle]);
+
+  // Support deep-linking to blog posts via #blog-<slug>
+  useEffect(() => {
+    const syncFromHash = () => {
+      const hash = window.location.hash;
+      if (hash.startsWith('#blog-')) {
+        const slug = hash.replace('#blog-', '');
+        const matched = BLOG_POSTS.find((post) => post.slug === slug);
+        if (matched) setActivePost(matched);
+      }
+    };
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
+  }, []);
+
+  const filteredPosts = useMemo(() => {
+    const query = blogSearch.trim().toLowerCase();
+    return BLOG_POSTS.filter((post) => {
+      const matchesCat =
+        selectedBlogCategory === 'All' || post.category === selectedBlogCategory;
+      if (!matchesCat) return false;
       if (!query) return true;
 
-      const haystack = [
-        project.title.en,
-        project.title.ar,
-        project.client.en,
-        project.client.ar,
-        project.location.en,
-        project.location.ar,
-        project.sector,
+      const searchable = [
+        post.title.en,
+        post.title.ar,
+        post.excerpt.en,
+        post.excerpt.ar,
+        post.category,
       ]
         .join(' ')
         .toLowerCase();
 
-      return haystack.includes(query);
+      return searchable.includes(query);
     });
-  }, [activeFilter, searchQuery]);
+  }, [selectedBlogCategory, blogSearch]);
 
-  const scrollToContactWithContext = (serviceId: string, note?: string) => {
+  const jumpToRequestForm = (
+    categoryId: string,
+    noteText?: string,
+    headcountBucket?: string,
+    durationLabel?: string
+  ) => {
     setForm((prev) => ({
       ...prev,
-      service: serviceId,
-      details: note
-        ? prev.details
-          ? `${note}\n${prev.details}`
-          : note
-        : prev.details,
+      category: categoryId,
+      workersCount: headcountBucket || prev.workersCount,
+      duration: durationLabel || prev.duration,
+      notes: noteText ?? prev.notes,
     }));
     setSubmittedRef(null);
-    const contactEl = document.getElementById('contact');
-    if (contactEl) {
-      contactEl.scrollIntoView({ behavior: 'smooth' });
-    }
+    const el = document.getElementById('contact');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleFormSubmit = (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
-    const phoneDigits = form.phone.replace(/[^\d]/g, '');
-    const phoneOk = phoneDigits.length >= 7;
+    const phoneOk = form.phone.replace(/[^\d]/g, '').length >= 7;
 
     if (
-      !form.firstName.trim() ||
-      !form.lastName.trim() ||
+      !form.fullName.trim() ||
+      !form.company.trim() ||
       !emailOk ||
       !phoneOk ||
-      !form.details.trim()
+      !form.notes.trim()
     ) {
       setFormError(copy.contact.validationError);
       return;
     }
 
     setFormError('');
-    const serviceObj = CAPABILITIES.find((c) => c.id === form.service);
-    const serviceName = serviceObj ? serviceObj.title.en : form.service;
+    const cat = LABOR_CATEGORIES.find((item) => item.id === form.category);
+    const categoryLabel = cat ? cat.title.en : form.category;
     const refId = `KMS-${new Date().getFullYear()}-${String(
       Math.floor(1000 + Math.random() * 9000)
     )}`;
 
-    const summaryText = [
-      `Kuwait Manpower Supply Inquiry (${refId})`,
-      `Name: ${form.firstName.trim()} ${form.lastName.trim()}`,
-      `Email: ${form.email.trim()}`,
+    const whatsappMessage = [
+      `Kuwait Manpower Supply – Labor Request (${refId})`,
+      `Name: ${form.fullName.trim()}`,
+      `Company: ${form.company.trim()}`,
       `Phone: ${form.phone.trim()}`,
-      `Service: ${serviceName}`,
-      `Scope / Headcount: ${form.headcount}`,
-      `Details: ${form.details.trim()}`,
+      `Email: ${form.email.trim()}`,
+      `Category: ${categoryLabel}`,
+      `Headcount: ${form.workersCount}`,
+      `Duration: ${form.duration}`,
+      `Details:\n${form.notes.trim()}`,
     ].join('\n');
 
-    setSubmittedRef({ refId, summaryText });
+    setSubmittedRef({ refId, whatsappMessage });
   };
 
   const currentYear = new Date().getFullYear();
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
-      {/* Strict 3-Zone Top Bar Contract */}
+      {/* Strict 3-Zone Top Navigation Bar */}
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-          {/* Zone 1: Single-line Brand Wordmark */}
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
           <a
             href="#top"
             className="font-display text-lg font-bold tracking-tight text-[#0B172A] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B172A]"
@@ -170,34 +212,33 @@ export default function App() {
             {copy.brand}
           </a>
 
-          {/* Zone 2: 5 Concise Single-Line Navigation Links */}
           <nav
             aria-label={isAr ? 'التنقل الرئيسي' : 'Primary navigation'}
             className="hidden items-center gap-7 text-sm font-medium text-slate-600 lg:flex"
           >
             <a
-              href="#capabilities"
+              href="#labor-categories"
               className="py-1 transition-colors hover:text-[#0B172A] hover:underline hover:underline-offset-8 whitespace-nowrap shrink-0"
             >
-              {copy.nav.capabilities}
+              {copy.nav.categories}
             </a>
             <a
-              href="#leadership"
+              href="#crew-builder"
               className="py-1 transition-colors hover:text-[#0B172A] hover:underline hover:underline-offset-8 whitespace-nowrap shrink-0"
             >
-              {copy.nav.leadership}
+              {copy.nav.builder}
             </a>
             <a
-              href="#projects"
+              href="#how-it-works"
               className="py-1 transition-colors hover:text-[#0B172A] hover:underline hover:underline-offset-8 whitespace-nowrap shrink-0"
             >
-              {copy.nav.projects}
+              {copy.nav.process}
             </a>
             <a
-              href="#standards"
+              href="#blog"
               className="py-1 transition-colors hover:text-[#0B172A] hover:underline hover:underline-offset-8 whitespace-nowrap shrink-0"
             >
-              {copy.nav.standards}
+              {copy.nav.blog}
             </a>
             <a
               href="#contact"
@@ -207,42 +248,40 @@ export default function App() {
             </a>
           </nav>
 
-          {/* Zone 3: Single Primary Action */}
           <div className="flex items-center gap-3 shrink-0">
             <a
               href="#contact"
-              className="hidden rounded-lg bg-[#0B172A] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#142540] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B172A] whitespace-nowrap shrink-0 sm:inline-flex"
+              className="hidden rounded-lg bg-[#0B172A] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#142540] whitespace-nowrap shrink-0 sm:inline-flex"
             >
               {copy.nav.cta}
             </a>
             <button
               type="button"
-              onClick={() => setMobileNavOpen((open) => !open)}
+              onClick={() => setMobileNavOpen((prev) => !prev)}
               aria-expanded={mobileNavOpen}
-              aria-label={isAr ? 'فتح القائمة' : 'Toggle navigation menu'}
-              className="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-[#0B172A] transition-colors hover:bg-slate-100 lg:hidden"
+              aria-label={isAr ? 'فتح القائمة' : 'Toggle menu'}
+              className="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-[#0B172A] hover:bg-slate-100 lg:hidden"
             >
               {mobileNavOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Drawer */}
         {mobileNavOpen && (
           <div className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden">
             <nav className="flex flex-col space-y-1 text-sm font-medium text-slate-700">
               {[
-                { href: '#capabilities', label: copy.nav.capabilities },
-                { href: '#leadership', label: copy.nav.leadership },
-                { href: '#projects', label: copy.nav.projects },
-                { href: '#standards', label: copy.nav.standards },
+                { href: '#labor-categories', label: copy.nav.categories },
+                { href: '#crew-builder', label: copy.nav.builder },
+                { href: '#how-it-works', label: copy.nav.process },
+                { href: '#blog', label: copy.nav.blog },
                 { href: '#contact', label: copy.nav.contact },
               ].map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileNavOpen(false)}
-                  className="rounded-lg px-3 py-2.5 transition-colors hover:bg-slate-100 hover:text-[#0B172A]"
+                  className="rounded-lg px-3 py-2.5 hover:bg-slate-100 hover:text-[#0B172A]"
                 >
                   {item.label}
                 </a>
@@ -262,29 +301,29 @@ export default function App() {
       </header>
 
       <main id="top">
-        {/* Hero Section */}
+        {/* Clean, Focused Labor Supply Hero */}
         <section className="relative overflow-hidden bg-[#06101F] text-white">
           <div className="absolute inset-0">
             <ResilientImage
               src={IMAGES.hero}
               alt={
                 isAr
-                  ? 'مشاريع البنية التحتية والإنشاءات الحديثة في دولة الكويت'
-                  : 'Large-scale civil engineering and infrastructure construction in Kuwait City at golden hour'
+                  ? 'عمالة بناء ماهرة في موقع إنشاءات في دولة الكويت'
+                  : 'Skilled construction workers measuring formwork on a Kuwait job site'
               }
               className="h-full w-full object-cover object-center"
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-r from-[#06101F]/95 via-[#0B172A]/85 to-[#06101F]/55 rtl:bg-gradient-to-l"
+              className="absolute inset-0 bg-gradient-to-r from-[#06101F]/95 via-[#0B172A]/86 to-[#06101F]/60 rtl:bg-gradient-to-l"
             />
           </div>
 
-          <div className="relative mx-auto max-w-7xl px-4 pt-10 pb-16 sm:px-6 lg:px-8 lg:pt-14 lg:pb-24">
-            {/* Hero Utility Row: Regional Marker + EN/AR Switcher */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-6">
-              <p className="text-xs font-medium tracking-wide text-slate-200 sm:text-sm">
-                {copy.hero.locationLine}
+          <div className="relative mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6 lg:px-8 lg:pt-12 lg:pb-24">
+            {/* Hero Utility Row: Regional Positioning, Direct Phone & EN/AR Toggle */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-5">
+              <p className="text-xs font-medium text-slate-200 sm:text-sm">
+                {copy.hero.eyebrow}
                 <span className="mx-2 text-slate-500" aria-hidden="true">
                   ·
                 </span>
@@ -299,16 +338,14 @@ export default function App() {
 
               <div
                 role="group"
-                aria-label={isAr ? 'اختيار اللغة' : 'Language selector'}
+                aria-label={isAr ? 'تبديل اللغة' : 'Language selector'}
                 className="inline-flex items-center rounded-lg border border-white/20 bg-white/10 p-0.5 backdrop-blur-sm"
               >
                 <button
                   type="button"
                   onClick={() => setLocale('en')}
                   className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                    locale === 'en'
-                      ? 'bg-white text-[#0B172A]'
-                      : 'text-slate-200 hover:text-white'
+                    locale === 'en' ? 'bg-white text-[#0B172A]' : 'text-slate-200 hover:text-white'
                   }`}
                 >
                   English
@@ -317,9 +354,7 @@ export default function App() {
                   type="button"
                   onClick={() => setLocale('ar')}
                   className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                    locale === 'ar'
-                      ? 'bg-white text-[#0B172A]'
-                      : 'text-slate-200 hover:text-white'
+                    locale === 'ar' ? 'bg-white text-[#0B172A]' : 'text-slate-200 hover:text-white'
                   }`}
                 >
                   العربية
@@ -327,26 +362,22 @@ export default function App() {
               </div>
             </div>
 
-            {/* Dominant Hero Proposition */}
             <div className="mt-12 max-w-3xl lg:mt-16">
               <h1
                 className="font-display font-bold tracking-tight text-white text-balance"
-                style={{
-                  fontSize: 'clamp(2.25rem, 4.2vw, 3.75rem)',
-                  lineHeight: 1.1,
-                }}
+                style={{ fontSize: 'clamp(2.25rem, 4.2vw, 3.6rem)', lineHeight: 1.12 }}
               >
                 {copy.hero.headline}
               </h1>
 
-              <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
                 {copy.hero.description}
               </p>
 
-              <div className="mt-9 flex flex-wrap items-center gap-4">
+              <div className="mt-8 flex flex-wrap items-center gap-4">
                 <a
-                  href="#contact"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#E2B649] px-6 py-3.5 text-sm font-bold text-[#06101F] transition-colors hover:bg-[#ecc565] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E2B649] whitespace-nowrap shrink-0"
+                  href="#crew-builder"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#E2B649] px-6 py-3.5 text-sm font-bold text-[#06101F] transition-colors hover:bg-[#ecc565] whitespace-nowrap shrink-0"
                 >
                   {copy.hero.primaryCta}
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -354,7 +385,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setProfileModalOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/5 px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/15 whitespace-nowrap shrink-0"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
                   {copy.hero.secondaryCta}
@@ -362,30 +393,31 @@ export default function App() {
               </div>
             </div>
 
-            {/* Full-Width 4-Column KPI Row */}
-            <dl className="mt-14 grid grid-cols-1 gap-6 border-t border-white/15 pt-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
-              {copy.hero.stats.map((stat, index) => (
-                <div key={index} className="space-y-1">
-                  <dt className="text-xs font-medium text-slate-300">{stat.label}</dt>
-                  <dd className="font-mono text-3xl font-semibold tracking-tight text-[#E2B649] tabular-nums">
+            {/* 4-Column Proof Metrics */}
+            <dl className="mt-14 grid grid-cols-2 gap-6 border-t border-white/15 pt-8 lg:grid-cols-4">
+              {copy.hero.stats.map((stat, idx) => (
+                <div key={idx}>
+                  <dd className="font-mono text-2xl font-semibold text-[#E2B649] tabular-nums sm:text-3xl">
                     {stat.value}
                   </dd>
-                  <p className="text-xs leading-relaxed text-slate-300/90">{stat.context}</p>
+                  <dt className="mt-1 text-xs font-medium text-slate-300 sm:text-sm">
+                    {stat.label}
+                  </dt>
                 </div>
               ))}
             </dl>
           </div>
         </section>
 
-        {/* Authorities & Sector Alignment Strip (Zero-Pill Clean Typographic Strip) */}
-        <section className="border-b border-slate-200 bg-white py-8">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <p className="text-xs font-medium text-slate-500">{copy.sectorsStrip.label}</p>
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-semibold text-[#0B172A]">
-              {copy.sectorsStrip.entities.map((entity, idx) => (
-                <span key={idx} className="inline-flex items-center gap-4">
-                  <span>{entity}</span>
-                  {idx < copy.sectorsStrip.entities.length - 1 && (
+        {/* Kuwait Service Zones Local SEO Strip (Zero-Pill Unboxed Typography) */}
+        <section className="border-b border-slate-200 bg-white py-6">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <p className="text-xs font-medium text-slate-500">{copy.zonesStrip.label}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-semibold text-[#0B172A] sm:text-sm">
+              {KUWAIT_ZONES.map((zone, idx) => (
+                <span key={zone.id} className="inline-flex items-center gap-3">
+                  <span>{zone.label[locale]}</span>
+                  {idx < KUWAIT_ZONES.length - 1 && (
                     <span className="text-slate-300" aria-hidden="true">
                       /
                     </span>
@@ -396,159 +428,277 @@ export default function App() {
           </div>
         </section>
 
-        {/* Core Capabilities — Asymmetric Editorial Bento Grid */}
-        <section id="capabilities" className="py-20 lg:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Labor Supply Categories Section */}
+        <section id="labor-categories" className="py-20 lg:py-24">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
-              <p className="text-sm font-semibold text-[#8F6812]">
-                {copy.capabilities.eyebrow}
-              </p>
+              <p className="text-sm font-semibold text-[#8F6812]">{copy.categories.eyebrow}</p>
               <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0B172A] text-balance sm:text-4xl">
-                {copy.capabilities.title}
+                {copy.categories.title}
               </h2>
               <p className="mt-3 text-base leading-relaxed text-slate-600">
-                {copy.capabilities.subtitle}
+                {copy.categories.subtitle}
               </p>
             </div>
 
-            <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
-              {CAPABILITIES.map((cap, idx) => {
-                const isFeatured = idx === 0;
-                const colClass = isFeatured
-                  ? 'lg:col-span-8'
-                  : idx === 1
-                  ? 'lg:col-span-4'
-                  : 'lg:col-span-6';
-
-                return (
-                  <article
-                    key={cap.id}
-                    className={`flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-slate-300 ${colClass}`}
-                  >
-                    {isFeatured && cap.image ? (
-                      <div className="grid h-full grid-cols-1 items-stretch md:grid-cols-12">
-                        <div className="flex flex-col justify-between p-6 sm:p-8 md:col-span-7">
-                          <div>
-                            <p className="font-mono text-xs font-semibold text-[#8F6812] tabular-nums">
-                              {cap.number}. {isAr ? 'الخدمة الرئيسية' : 'Flagship Service'}
-                            </p>
-                            <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#0B172A]">
-                              {cap.title[locale]}
-                            </h3>
-                            <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                              {cap.summary[locale]}
-                            </p>
-                            <ul className="mt-5 space-y-2 border-t border-slate-100 pt-5">
-                              {cap.deliverables[locale].map((item, i) => (
-                                <li
-                                  key={i}
-                                  className="flex items-start gap-2 text-sm text-slate-700"
-                                >
-                                  <Check
-                                    className="mt-0.5 h-4 w-4 shrink-0 text-[#8F6812]"
-                                    aria-hidden="true"
-                                  />
-                                  <span>{item}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-
-                          <div className="mt-6 pt-2">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                scrollToContactWithContext(
-                                  cap.id,
-                                  `${isAr ? 'الخدمة المختارة:' : 'Selected capability:'} ${cap.title[locale]}`
-                                )
-                              }
-                              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0B172A] underline decoration-[#B4861C] decoration-2 underline-offset-4 transition-colors hover:text-[#8F6812] whitespace-nowrap"
-                            >
-                              {copy.capabilities.actionLabel}
-                              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="aspect-[4/3] w-full md:col-span-5 md:aspect-auto">
-                          <ResilientImage
-                            src={cap.image}
-                            alt={cap.imageAlt ? cap.imageAlt[locale] : cap.title[locale]}
-                            className="h-full w-full object-cover"
-                          />
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="flex h-full flex-col justify-between p-6 sm:p-8">
-                        <div>
-                          <p className="font-mono text-xs font-semibold text-[#8F6812] tabular-nums">
-                            {cap.number}.
-                          </p>
-                          <h3 className="mt-2 font-display text-xl font-bold tracking-tight text-[#0B172A]">
-                            {cap.title[locale]}
-                          </h3>
-                          <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                            {cap.summary[locale]}
-                          </p>
-                          <ul className="mt-5 space-y-2 border-t border-slate-100 pt-4">
-                            {cap.deliverables[locale].map((item, i) => (
-                              <li
-                                key={i}
-                                className="flex items-start gap-2 text-sm text-slate-700"
-                              >
-                                <Check
-                                  className="mt-0.5 h-4 w-4 shrink-0 text-slate-400"
-                                  aria-hidden="true"
-                                />
-                                <span>{item}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        <div className="mt-6 pt-2">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              scrollToContactWithContext(
-                                cap.id,
-                                `${isAr ? 'الخدمة المختارة:' : 'Selected capability:'} ${cap.title[locale]}`
-                              )
-                            }
-                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0B172A] transition-colors hover:text-[#8F6812] whitespace-nowrap"
-                          >
-                            {copy.capabilities.actionLabel}
-                            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                          </button>
-                        </div>
+            {/* Top 3 Core Photographed Labor Pillars */}
+            <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
+              {LABOR_CATEGORIES.slice(0, 3).map((cat) => (
+                <article
+                  key={cat.id}
+                  className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-slate-300"
+                >
+                  <div>
+                    {cat.image && (
+                      <div className="aspect-[16/10] w-full overflow-hidden bg-[#0B172A]">
+                        <ResilientImage
+                          src={cat.image}
+                          alt={cat.imageAlt ? cat.imageAlt[locale] : cat.title[locale]}
+                          className="h-full w-full object-cover"
+                        />
                       </div>
                     )}
-                  </article>
-                );
-              })}
+                    <div className="p-6">
+                      <p className="font-mono text-xs font-semibold text-[#8F6812] tabular-nums">
+                        {cat.number}. {cat.availability[locale]}
+                      </p>
+                      <h3 className="mt-2 font-display text-lg font-bold text-[#0B172A]">
+                        {cat.title[locale]}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                        {cat.summary[locale]}
+                      </p>
+                      <ul className="mt-4 space-y-2 border-t border-slate-100 pt-4">
+                        {cat.roles[locale].map((role, idx) => (
+                          <li key={idx} className="flex items-start gap-2 text-sm text-slate-700">
+                            <Check
+                              className="mt-0.5 h-4 w-4 shrink-0 text-[#8F6812]"
+                              aria-hidden="true"
+                            />
+                            <span>{role}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                  <div className="border-t border-slate-100 px-6 py-4">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        jumpToRequestForm(
+                          cat.id,
+                          `${isAr ? 'الفئة المطلوبة:' : 'Requested category:'} ${cat.title[locale]}`
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0B172A] transition-colors hover:text-[#8F6812] whitespace-nowrap"
+                    >
+                      {copy.categories.requestBtn}
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* Secondary 2 Specialized Technical & Support Categories */}
+            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+              {LABOR_CATEGORIES.slice(3).map((cat) => (
+                <article
+                  key={cat.id}
+                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 sm:p-7 transition-colors hover:border-slate-300"
+                >
+                  <div>
+                    <p className="font-mono text-xs font-semibold text-[#8F6812] tabular-nums">
+                      {cat.number}. {cat.availability[locale]}
+                    </p>
+                    <h3 className="mt-2 font-display text-xl font-bold text-[#0B172A]">
+                      {cat.title[locale]}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                      {cat.summary[locale]}
+                    </p>
+                    <ul className="mt-5 grid grid-cols-1 gap-2 border-t border-slate-100 pt-4 sm:grid-cols-2">
+                      {cat.roles[locale].map((role, idx) => (
+                        <li key={idx} className="flex items-start gap-2 text-sm text-slate-700">
+                          <Check
+                            className="mt-0.5 h-4 w-4 shrink-0 text-slate-400"
+                            aria-hidden="true"
+                          />
+                          <span>{role}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="mt-6 border-t border-slate-100 pt-4">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        jumpToRequestForm(
+                          cat.id,
+                          `${isAr ? 'الفئة المطلوبة:' : 'Requested category:'} ${cat.title[locale]}`
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0B172A] transition-colors hover:text-[#8F6812] whitespace-nowrap"
+                    >
+                      {copy.categories.requestBtn}
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* Flexible Contract Comparison Row */}
+            <div className="mt-16 border-t border-slate-200 pt-14">
+              <div className="max-w-2xl">
+                <p className="text-sm font-semibold text-[#8F6812]">{copy.contracts.eyebrow}</p>
+                <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#0B172A] sm:text-3xl">
+                  {copy.contracts.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
+                  {copy.contracts.subtitle}
+                </p>
+              </div>
+
+              <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+                {CONTRACT_MODELS.map((model, idx) => (
+                  <div
+                    key={model.id}
+                    className="rounded-xl border border-slate-200 bg-white p-6"
+                  >
+                    <p className="font-mono text-xs font-semibold text-[#8F6812] tabular-nums">
+                      0{idx + 1}.
+                    </p>
+                    <h4 className="mt-2 font-display text-lg font-bold text-[#0B172A]">
+                      {model.title[locale]}
+                    </h4>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+                      {model.idealFor[locale]}
+                    </p>
+                    <ul className="mt-4 space-y-2 border-t border-slate-100 pt-4">
+                      {model.highlights[locale].map((point, i) => (
+                        <li key={i} className="flex items-start gap-2 text-sm text-slate-700">
+                          <Check
+                            className="mt-0.5 h-4 w-4 shrink-0 text-[#8F6812]"
+                            aria-hidden="true"
+                          />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Executive Leadership Spotlight — CEO Waqas Chauhdry */}
-        <section id="leadership" className="border-y border-slate-200 bg-white py-20 lg:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Interactive Crew & Mobilization Builder */}
+        <CrewBuilder
+          locale={locale}
+          onApplyToQuote={({
+            primaryCategoryId,
+            headcountBucket,
+            durationLabel,
+            summaryNote,
+          }) =>
+            jumpToRequestForm(
+              primaryCategoryId,
+              summaryNote,
+              headcountBucket,
+              durationLabel
+            )
+          }
+        />
+
+        {/* Simple 3-Step Process + Employer FAQ (Matches FAQPage JSON-LD) */}
+        <section id="how-it-works" className="py-20 lg:py-24">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="max-w-2xl">
+              <p className="text-sm font-semibold text-[#8F6812]">{copy.process.eyebrow}</p>
+              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0B172A] text-balance sm:text-4xl">
+                {copy.process.title}
+              </h2>
+              <p className="mt-3 text-base leading-relaxed text-slate-600">
+                {copy.process.subtitle}
+              </p>
+            </div>
+
+            <ol className="mt-12 grid grid-cols-1 gap-8 border-b border-slate-200 pb-16 md:grid-cols-3">
+              {copy.process.steps.map((step) => (
+                <li key={step.number} className="space-y-2.5">
+                  <span className="font-mono text-sm font-semibold text-[#8F6812] tabular-nums">
+                    {step.number}.
+                  </span>
+                  <h3 className="font-display text-lg font-bold text-[#0B172A]">{step.title}</h3>
+                  <p className="text-sm leading-relaxed text-slate-600">{step.body}</p>
+                </li>
+              ))}
+            </ol>
+
+            {/* Clean SEO FAQ Accordion */}
+            <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-12">
+              <div className="lg:col-span-4">
+                <h3 className="font-display text-2xl font-bold tracking-tight text-[#0B172A]">
+                  {copy.process.faqTitle}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  {isAr
+                    ? 'إجابات سريعة حول عقود توريد العمالة والامتثال القانوني والتغطية والاستبدال في الكويت.'
+                    : 'Clear answers on dispatch timelines, Article 18 compliance, Kuwait coverage, and rapid replacement.'}
+                </p>
+              </div>
+
+              <div className="divide-y divide-slate-200 border-y border-slate-200 lg:col-span-8">
+                {FAQ_ITEMS.map((faq) => {
+                  const isOpen = openFaqId === faq.id;
+                  return (
+                    <div key={faq.id} className="py-4">
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaqId(isOpen ? '' : faq.id)}
+                        aria-expanded={isOpen}
+                        className="flex w-full items-center justify-between gap-4 py-1 text-left text-base font-semibold text-[#0B172A] transition-colors hover:text-[#8F6812] rtl:text-right"
+                      >
+                        <span>{faq.question[locale]}</span>
+                        <ChevronDown
+                          className={`h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      {isOpen && (
+                        <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                          {faq.answer[locale]}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Executive Leadership — CEO Waqas Chauhdry */}
+        <section id="leadership" className="pb-20 lg:pb-24">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 items-stretch overflow-hidden rounded-xl border border-slate-200 bg-[#0B172A] text-white lg:grid-cols-12">
-              {/* Executive Portrait */}
               <div className="relative aspect-[3/4] w-full bg-[#142540] sm:aspect-[4/3] lg:col-span-4 lg:aspect-auto">
                 <ResilientImage
                   src={IMAGES.ceo}
                   alt={
                     isAr
-                      ? 'وقاص شودري - الرئيس التنفيذي لشركة الكويت لتوريد الأيدي العاملة'
+                      ? 'وقاص شودري – الرئيس التنفيذي لشركة الكويت لتوريد الأيدي العاملة'
                       : 'Waqas Chauhdry, Chief Executive Officer of Kuwait Manpower Supply'
                   }
                   className="h-full w-full object-cover object-top"
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#06101F]/90 via-[#06101F]/45 to-transparent"
+                  className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#06101F]/90 via-[#06101F]/40 to-transparent"
                 />
                 <div className="absolute inset-x-0 bottom-0 p-6">
                   <p className="font-display text-xl font-bold text-white">
@@ -560,202 +710,179 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Executive Message & Direct Contact */}
-              <div className="flex flex-col justify-between p-6 sm:p-10 lg:col-span-8 lg:p-12">
-                <div>
-                  <p className="text-sm font-semibold text-[#E2B649]">
-                    {copy.leadership.eyebrow}
-                  </p>
-                  <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-white text-balance sm:text-3xl">
-                    {copy.leadership.title}
-                  </h2>
+              <div className="flex flex-col justify-center p-6 sm:p-10 lg:col-span-8 lg:p-12">
+                <p className="text-sm font-semibold text-[#E2B649]">{copy.leadership.eyebrow}</p>
+                <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-white text-balance sm:text-3xl">
+                  {copy.leadership.title}
+                </h2>
+                <blockquote className="mt-5 text-base leading-relaxed text-slate-100 sm:text-lg">
+                  {copy.leadership.quote}
+                </blockquote>
+                <p className="mt-4 text-sm leading-relaxed text-slate-300">
+                  {copy.leadership.bio}
+                </p>
 
-                  <blockquote className="mt-6 text-base leading-relaxed text-slate-100 sm:text-lg">
-                    {copy.leadership.quote}
-                  </blockquote>
-
-                  <p className="mt-5 text-sm leading-relaxed text-slate-300">
-                    {copy.leadership.bio}
-                  </p>
-
-                  <div className="mt-8 flex flex-wrap items-center gap-3">
-                    <a
-                      href={COMPANY_CONTACT.phoneHref}
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#E2B649] px-5 py-3 text-sm font-bold text-[#06101F] transition-colors hover:bg-[#ecc565] whitespace-nowrap shrink-0"
-                    >
-                      <Phone className="h-4 w-4" aria-hidden="true" />
-                      <span>{copy.leadership.directCall}</span>
-                      <span dir="ltr" className="font-mono text-xs font-semibold">
-                        ({COMPANY_CONTACT.phoneDisplay})
-                      </span>
-                    </a>
-
-                    <a
-                      href={`https://wa.me/${COMPANY_CONTACT.whatsappNumber}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/15 whitespace-nowrap shrink-0"
-                    >
-                      <MessageCircle className="h-4 w-4 text-[#E2B649]" aria-hidden="true" />
-                      {copy.leadership.whatsappDirect}
-                    </a>
-                  </div>
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <a
+                    href={COMPANY_CONTACT.phoneHref}
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#E2B649] px-5 py-3 text-sm font-bold text-[#06101F] transition-colors hover:bg-[#ecc565] whitespace-nowrap shrink-0"
+                  >
+                    <Phone className="h-4 w-4" aria-hidden="true" />
+                    <span>{copy.leadership.directCall}</span>
+                    <span dir="ltr" className="font-mono text-xs font-semibold">
+                      ({COMPANY_CONTACT.phoneDisplay})
+                    </span>
+                  </a>
+                  <a
+                    href={`https://wa.me/${COMPANY_CONTACT.whatsappNumber}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/15 whitespace-nowrap shrink-0"
+                  >
+                    <MessageCircle className="h-4 w-4 text-[#E2B649]" aria-hidden="true" />
+                    {copy.leadership.whatsappDirect}
+                  </a>
                 </div>
-
-                <dl className="mt-10 grid grid-cols-1 gap-6 border-t border-white/15 pt-8 sm:grid-cols-3">
-                  {copy.leadership.commitments.map((item, idx) => (
-                    <div key={idx}>
-                      <dt className="font-mono text-lg font-semibold text-[#E2B649] tabular-nums">
-                        {item.metric}
-                      </dt>
-                      <dd className="mt-1 text-xs leading-relaxed text-slate-300">
-                        {item.label}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Interactive Project Track Record */}
-        <section id="projects" className="py-20 lg:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* SEO Blog & Kuwait Labor Guides Section (6 Full Articles) */}
+        <section id="blog" className="border-y border-slate-200 bg-white py-20 lg:py-24">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
               <div className="max-w-2xl">
-                <p className="text-sm font-semibold text-[#8F6812]">
-                  {copy.projects.eyebrow}
-                </p>
+                <p className="text-sm font-semibold text-[#8F6812]">{copy.blog.eyebrow}</p>
                 <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0B172A] text-balance sm:text-4xl">
-                  {copy.projects.title}
+                  {copy.blog.title}
                 </h2>
                 <p className="mt-3 text-base leading-relaxed text-slate-600">
-                  {copy.projects.subtitle}
+                  {copy.blog.subtitle}
                 </p>
               </div>
 
-              {/* Search Input */}
-              <div className="relative w-full lg:w-80">
+              <div className="relative w-full lg:w-72">
                 <Search
                   className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400 rtl:right-3.5 rtl:left-auto"
                   aria-hidden="true"
                 />
                 <input
                   type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={copy.projects.searchPlaceholder}
-                  aria-label={copy.projects.searchPlaceholder}
+                  value={blogSearch}
+                  onChange={(e) => setBlogSearch(e.target.value)}
+                  placeholder={copy.blog.searchPlaceholder}
+                  aria-label={copy.blog.searchPlaceholder}
                   className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15 rtl:pr-10 rtl:pl-4"
                 />
               </div>
             </div>
 
-            {/* Interactive Segmented Filter Bar */}
+            {/* Interactive Blog Category Filter Bar */}
             <div
               role="tablist"
-              aria-label={isAr ? 'تصفية المشاريع' : 'Filter projects'}
+              aria-label={isAr ? 'تصنيفات المدونة' : 'Filter blog articles'}
               className="mt-8 inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1"
             >
-              {copy.projects.filters.map((tab) => {
-                const active = activeFilter === tab.key;
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setActiveFilter(tab.key)}
-                    className={`rounded-md px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                      active
-                        ? 'bg-white text-[#0B172A] shadow-sm'
-                        : 'text-slate-600 hover:text-[#0B172A]'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={selectedBlogCategory === 'All'}
+                onClick={() => setSelectedBlogCategory('All')}
+                className={`rounded-md px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  selectedBlogCategory === 'All'
+                    ? 'bg-white text-[#0B172A] shadow-sm'
+                    : 'text-slate-600 hover:text-[#0B172A]'
+                }`}
+              >
+                {copy.blog.allCategories}
+              </button>
+              {BLOG_CATEGORIES.map((category) => (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedBlogCategory === category}
+                  onClick={() => setSelectedBlogCategory(category)}
+                  className={`rounded-md px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                    selectedBlogCategory === category
+                      ? 'bg-white text-[#0B172A] shadow-sm'
+                      : 'text-slate-600 hover:text-[#0B172A]'
+                  }`}
+                >
+                  {copy.blog.categoryLabels[category]}
+                </button>
+              ))}
             </div>
 
-            {/* Filtered Results Grid */}
-            {filteredProjects.length === 0 ? (
-              <div className="mt-10 rounded-xl border border-slate-200 bg-white p-10 text-center">
-                <p className="text-sm text-slate-600">{copy.projects.emptyState}</p>
+            {filteredPosts.length === 0 ? (
+              <div className="mt-10 rounded-xl border border-slate-200 bg-[#F8FAFC] p-10 text-center">
+                <p className="text-sm text-slate-600">{copy.blog.emptyState}</p>
                 <button
                   type="button"
                   onClick={() => {
-                    setActiveFilter('All');
-                    setSearchQuery('');
+                    setSelectedBlogCategory('All');
+                    setBlogSearch('');
                   }}
-                  className="mt-4 rounded-lg bg-[#0B172A] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#142540]"
+                  className="mt-4 rounded-lg bg-[#0B172A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#142540]"
                 >
-                  {copy.projects.resetFilter}
+                  {copy.blog.resetFilter}
                 </button>
               </div>
             ) : (
               <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {filteredProjects.map((project) => (
+                {filteredPosts.map((post) => (
                   <article
-                    key={project.id}
-                    className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-slate-300"
+                    key={post.id}
+                    id={`blog-${post.slug}`}
+                    className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-[#F8FAFC] transition-colors hover:border-slate-300"
                   >
                     <div>
-                      {project.image && (
-                        <div className="aspect-[16/10] w-full overflow-hidden bg-[#0B172A]">
-                          <ResilientImage
-                            src={project.image}
-                            alt={project.title[locale]}
-                            className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
-                          />
-                        </div>
-                      )}
+                      <div className="aspect-[16/10] w-full overflow-hidden bg-[#0B172A]">
+                        <ResilientImage
+                          src={post.image}
+                          alt={post.imageAlt[locale]}
+                          className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+                        />
+                      </div>
 
                       <div className="p-6">
-                        {/* Unboxed Typographic Metadata Row */}
                         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                          <span
-                            className={
-                              project.status === 'Ongoing'
-                                ? 'font-semibold text-[#8F6812]'
-                                : 'font-semibold text-emerald-700'
-                            }
-                          >
-                            {copy.projects.statusLabels[project.status]}
+                          <span className="font-semibold text-[#8F6812]">
+                            {copy.blog.categoryLabels[post.category]}
                           </span>
                           <span aria-hidden="true">·</span>
-                          <span>{copy.projects.sectorLabels[project.sector]}</span>
+                          <time dateTime={post.publishedDate}>{post.displayDate[locale]}</time>
                           <span aria-hidden="true">·</span>
-                          <span className="font-mono tabular-nums">{project.year}</span>
+                          <span>{post.readTime[locale]}</span>
                         </div>
 
                         <h3 className="mt-2.5 font-display text-lg font-bold leading-snug text-[#0B172A]">
-                          {project.title[locale]}
+                          <button
+                            type="button"
+                            onClick={() => setActivePost(post)}
+                            className="text-left transition-colors hover:text-[#8F6812] rtl:text-right"
+                          >
+                            {post.title[locale]}
+                          </button>
                         </h3>
 
                         <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                          {project.summary[locale]}
+                          {post.excerpt[locale]}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-4 border-t border-slate-100 px-6 py-4 text-xs">
-                      <div className="min-w-0">
-                        <p className="truncate font-semibold text-slate-800">
-                          {project.client[locale]}
-                        </p>
-                        <p className="mt-0.5 font-mono text-slate-500 tabular-nums">
-                          {project.workforceDeployed}
-                        </p>
-                      </div>
-
+                    <div className="flex items-center justify-between gap-3 border-t border-slate-200/80 px-6 py-4 text-xs">
+                      <span className="truncate font-medium text-slate-600">
+                        {post.author[locale]}
+                      </span>
                       <button
                         type="button"
-                        onClick={() => setSelectedProject(project)}
+                        onClick={() => setActivePost(post)}
                         className="inline-flex items-center gap-1 font-semibold text-[#0B172A] transition-colors hover:text-[#8F6812] whitespace-nowrap shrink-0"
                       >
-                        {copy.projects.viewBrief}
+                        {copy.blog.readArticle}
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </div>
@@ -766,96 +893,13 @@ export default function App() {
           </div>
         </section>
 
-        {/* Compliance & QHSE Standards */}
-        <section id="standards" className="bg-[#0B172A] py-20 text-white lg:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-              {/* Left Column: ISO Management Frameworks */}
-              <div className="lg:col-span-6">
-                <p className="text-sm font-semibold text-[#E2B649]">
-                  {copy.standards.eyebrow}
-                </p>
-                <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white text-balance">
-                  {copy.standards.title}
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-                  {copy.standards.subtitle}
-                </p>
-
-                <div className="mt-8 divide-y divide-white/15 border-y border-white/15">
-                  {ISO_STANDARDS.map((iso) => (
-                    <div
-                      key={iso.code}
-                      className="flex flex-col gap-2 py-5 sm:flex-row sm:items-baseline sm:gap-6"
-                    >
-                      <span className="w-32 shrink-0 font-mono text-sm font-semibold text-[#E2B649] tabular-nums">
-                        {iso.code}
-                      </span>
-                      <div>
-                        <h3 className="text-base font-semibold text-white">
-                          {iso.title[locale]}
-                        </h3>
-                        <p className="mt-1 text-sm leading-relaxed text-slate-300">
-                          {iso.description[locale]}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Right Column: Workforce Governance & Readiness */}
-              <div className="lg:col-span-6">
-                <div className="rounded-xl border border-white/15 bg-[#142540] p-6 sm:p-8">
-                  <h3 className="font-display text-xl font-bold text-white">
-                    {copy.standards.readinessTitle}
-                  </h3>
-
-                  <div className="mt-6 space-y-6">
-                    {copy.standards.readinessItems.map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="border-t border-white/10 pt-5 first:border-t-0 first:pt-0"
-                      >
-                        <p className="font-mono text-xs text-[#E2B649] tabular-nums">
-                          0{idx + 1}.
-                        </p>
-                        <h4 className="mt-1 text-base font-semibold text-white">
-                          {item.heading}
-                        </h4>
-                        <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
-                          {item.detail}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="mt-8 border-t border-white/15 pt-6">
-                    <button
-                      type="button"
-                      onClick={() => setProfileModalOpen(true)}
-                      className="inline-flex items-center gap-2 text-sm font-semibold text-[#E2B649] transition-colors hover:text-white whitespace-nowrap"
-                    >
-                      <Download className="h-4 w-4" aria-hidden="true" />
-                      {copy.hero.secondaryCta}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Interactive Contact & Workforce Requisition Section */}
-        <section id="contact" className="bg-white py-20 lg:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Simple Contact & Worker Request Section */}
+        <section id="contact" className="py-20 lg:py-24">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-              {/* Contact Information */}
               <div className="space-y-8 lg:col-span-5">
                 <div>
-                  <p className="text-sm font-semibold text-[#8F6812]">
-                    {copy.contact.eyebrow}
-                  </p>
+                  <p className="text-sm font-semibold text-[#8F6812]">{copy.contact.eyebrow}</p>
                   <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0B172A] text-balance">
                     {copy.contact.title}
                   </h2>
@@ -864,16 +908,13 @@ export default function App() {
                   </p>
                 </div>
 
-                {/* Executive Office Details */}
                 <div className="space-y-2 border-t border-slate-200 pt-6 text-sm">
-                  <p className="font-semibold text-[#0B172A]">
-                    {copy.contact.ceoOfficeTitle}
-                  </p>
+                  <p className="font-semibold text-[#0B172A]">{copy.contact.ceoOffice}</p>
                   <p className="font-medium text-slate-800">
                     {COMPANY_CONTACT.ceoName[locale]} · {COMPANY_CONTACT.ceoTitle[locale]}
                   </p>
                   <p className="text-slate-600">
-                    {isAr ? 'هاتف مباشر / واتساب:' : 'Direct / WhatsApp:'}{' '}
+                    {isAr ? 'اتصال / واتساب:' : 'Direct / WhatsApp:'}{' '}
                     <a
                       href={COMPANY_CONTACT.phoneHref}
                       dir="ltr"
@@ -883,7 +924,6 @@ export default function App() {
                     </a>
                   </p>
                   <p className="text-slate-600">
-                    {isAr ? 'البريد الإلكتروني:' : 'Email:'}{' '}
                     <a
                       href={`mailto:${COMPANY_CONTACT.ceoEmail}`}
                       className="font-medium text-[#0B172A] hover:text-[#8F6812]"
@@ -893,14 +933,10 @@ export default function App() {
                   </p>
                 </div>
 
-                {/* Operations Office Details */}
                 <div className="space-y-2 border-t border-slate-200 pt-6 text-sm">
-                  <p className="font-semibold text-[#0B172A]">
-                    {copy.contact.opsOfficeTitle}
-                  </p>
-                  <p className="text-slate-600">{copy.contact.opsAddress}</p>
+                  <p className="font-semibold text-[#0B172A]">{copy.contact.kuwaitDesk}</p>
+                  <p className="text-slate-600">{copy.contact.address}</p>
                   <p className="text-slate-600">
-                    {isAr ? 'العمليات والمناقصات:' : 'Tenders & Mobilization:'}{' '}
                     <a
                       href={`mailto:${COMPANY_CONTACT.infoEmail}`}
                       className="font-medium text-[#0B172A] hover:text-[#8F6812]"
@@ -912,8 +948,7 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Validated Requisition Form */}
-              <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-6 sm:p-8 lg:col-span-7">
+              <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 lg:col-span-7">
                 <h3 className="font-display text-xl font-bold text-[#0B172A]">
                   {copy.contact.formTitle}
                 </h3>
@@ -932,15 +967,14 @@ export default function App() {
                         <p className="mt-2 text-sm leading-relaxed text-emerald-900">
                           {copy.contact.successBody}
                         </p>
-
-                        <div className="mt-5 flex flex-wrap items-center gap-3">
+                        <div className="mt-5 flex flex-wrap gap-3">
                           <a
                             href={`https://wa.me/${COMPANY_CONTACT.whatsappNumber}?text=${encodeURIComponent(
-                              submittedRef.summaryText
+                              submittedRef.whatsappMessage
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 rounded-lg bg-[#0B172A] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#142540] whitespace-nowrap shrink-0"
+                            className="inline-flex items-center gap-2 rounded-lg bg-[#0B172A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#142540] whitespace-nowrap shrink-0"
                           >
                             <MessageCircle className="h-4 w-4 text-[#E2B649]" />
                             {copy.contact.sendWhatsapp}
@@ -951,7 +985,7 @@ export default function App() {
                               setForm(INITIAL_FORM);
                               setSubmittedRef(null);
                             }}
-                            className="rounded-lg border border-emerald-300 bg-white px-4 py-2.5 text-xs font-semibold text-emerald-900 transition-colors hover:bg-emerald-100 whitespace-nowrap shrink-0"
+                            className="rounded-lg border border-emerald-300 bg-white px-4 py-2.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 whitespace-nowrap shrink-0"
                           >
                             {copy.contact.newRequest}
                           </button>
@@ -960,40 +994,40 @@ export default function App() {
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleFormSubmit} noValidate className="mt-6 space-y-4">
+                  <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
                         <label
-                          htmlFor="first-name"
+                          htmlFor="full-name"
                           className="mb-1.5 block text-xs font-semibold text-slate-700"
                         >
-                          {copy.contact.firstName} *
+                          {copy.contact.fullName} *
                         </label>
                         <input
-                          id="first-name"
+                          id="full-name"
                           type="text"
                           required
-                          value={form.firstName}
-                          onChange={(e) => setForm({ ...form, firstName: e.target.value })}
-                          placeholder={isAr ? 'أحمد' : 'Ahmed'}
+                          value={form.fullName}
+                          onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                          placeholder={isAr ? 'أحمد الصباح' : 'Khalid Al-Mutairi'}
                           className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
                         />
                       </div>
 
                       <div>
                         <label
-                          htmlFor="last-name"
+                          htmlFor="company-name"
                           className="mb-1.5 block text-xs font-semibold text-slate-700"
                         >
-                          {copy.contact.lastName} *
+                          {copy.contact.company} *
                         </label>
                         <input
-                          id="last-name"
+                          id="company-name"
                           type="text"
                           required
-                          value={form.lastName}
-                          onChange={(e) => setForm({ ...form, lastName: e.target.value })}
-                          placeholder={isAr ? 'الصباح' : 'Al-Sabah'}
+                          value={form.company}
+                          onChange={(e) => setForm({ ...form, company: e.target.value })}
+                          placeholder={isAr ? 'اسم الشركة أو المقاول' : 'Company or Contractor'}
                           className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
                         />
                       </div>
@@ -1002,31 +1036,13 @@ export default function App() {
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
                         <label
-                          htmlFor="work-email"
-                          className="mb-1.5 block text-xs font-semibold text-slate-700"
-                        >
-                          {copy.contact.email} *
-                        </label>
-                        <input
-                          id="work-email"
-                          type="email"
-                          required
-                          value={form.email}
-                          onChange={(e) => setForm({ ...form, email: e.target.value })}
-                          placeholder="name@company.com"
-                          className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
-                        />
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="phone-number"
+                          htmlFor="phone-input"
                           className="mb-1.5 block text-xs font-semibold text-slate-700"
                         >
                           {copy.contact.phone} *
                         </label>
                         <input
-                          id="phone-number"
+                          id="phone-input"
                           type="tel"
                           required
                           dir="ltr"
@@ -1036,25 +1052,43 @@ export default function App() {
                           className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
                         />
                       </div>
-                    </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
                         <label
-                          htmlFor="service-select"
+                          htmlFor="email-input"
                           className="mb-1.5 block text-xs font-semibold text-slate-700"
                         >
-                          {copy.contact.service}
+                          {copy.contact.email} *
+                        </label>
+                        <input
+                          id="email-input"
+                          type="email"
+                          required
+                          value={form.email}
+                          onChange={(e) => setForm({ ...form, email: e.target.value })}
+                          placeholder="name@company.com"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                      <div>
+                        <label
+                          htmlFor="category-select"
+                          className="mb-1.5 block text-xs font-semibold text-slate-700"
+                        >
+                          {copy.contact.category}
                         </label>
                         <select
-                          id="service-select"
-                          value={form.service}
-                          onChange={(e) => setForm({ ...form, service: e.target.value })}
+                          id="category-select"
+                          value={form.category}
+                          onChange={(e) => setForm({ ...form, category: e.target.value })}
                           className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
                         >
-                          {CAPABILITIES.map((cap) => (
-                            <option key={cap.id} value={cap.id}>
-                              {cap.number}. {cap.title[locale]}
+                          {LABOR_CATEGORIES.map((cat) => (
+                            <option key={cat.id} value={cat.id}>
+                              {cat.title[locale]}
                             </option>
                           ))}
                         </select>
@@ -1062,30 +1096,53 @@ export default function App() {
 
                       <div>
                         <label
-                          htmlFor="headcount-select"
+                          htmlFor="workers-count"
                           className="mb-1.5 block text-xs font-semibold text-slate-700"
                         >
-                          {copy.contact.headcount}
+                          {copy.contact.workersCount}
                         </label>
                         <select
-                          id="headcount-select"
-                          value={form.headcount}
-                          onChange={(e) => setForm({ ...form, headcount: e.target.value })}
+                          id="workers-count"
+                          value={form.workersCount}
+                          onChange={(e) => setForm({ ...form, workersCount: e.target.value })}
                           className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
                         >
-                          <option value="1–10 Personnel">
-                            {isAr ? '1 إلى 10 أفراد' : '1–10 Personnel'}
+                          <option value="1–10 Workers">
+                            {isAr ? '1 إلى 10 عمال' : '1–10 Workers'}
                           </option>
-                          <option value="10–25 Personnel">
-                            {isAr ? '10 إلى 25 فرداً' : '10–25 Personnel'}
+                          <option value="10–25 Workers">
+                            {isAr ? '10 إلى 25 عاملاً' : '10–25 Workers'}
                           </option>
-                          <option value="25–75 Personnel">
-                            {isAr ? '25 إلى 75 فرداً' : '25–75 Personnel'}
+                          <option value="25–50 Workers">
+                            {isAr ? '25 إلى 50 عاملاً' : '25–50 Workers'}
                           </option>
-                          <option value="75+ Personnel / Turnkey Contract">
-                            {isAr
-                              ? 'أكثر من 75 فرداً / عقد مشروع متكامل'
-                              : '75+ Personnel / Turnkey Contract'}
+                          <option value="50+ Workers">
+                            {isAr ? 'أكثر من 50 عاملاً' : '50+ Workers'}
+                          </option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="duration-select"
+                          className="mb-1.5 block text-xs font-semibold text-slate-700"
+                        >
+                          {copy.contact.duration}
+                        </label>
+                        <select
+                          id="duration-select"
+                          value={form.duration}
+                          onChange={(e) => setForm({ ...form, duration: e.target.value })}
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
+                        >
+                          <option value="Short-Term (Weekly)">
+                            {isAr ? 'قصير الأجل (أسبوعي)' : 'Short-Term (Weekly)'}
+                          </option>
+                          <option value="Monthly / Project">
+                            {isAr ? 'شهري / حسب المشروع' : 'Monthly / Project'}
+                          </option>
+                          <option value="Long-Term (Annual)">
+                            {isAr ? 'طويل الأجل (سنوي)' : 'Long-Term (Annual)'}
                           </option>
                         </select>
                       </div>
@@ -1093,18 +1150,18 @@ export default function App() {
 
                     <div>
                       <label
-                        htmlFor="project-details"
+                        htmlFor="request-notes"
                         className="mb-1.5 block text-xs font-semibold text-slate-700"
                       >
-                        {copy.contact.details} *
+                        {copy.contact.notes} *
                       </label>
                       <textarea
-                        id="project-details"
-                        rows={4}
+                        id="request-notes"
+                        rows={5}
                         required
-                        value={form.details}
-                        onChange={(e) => setForm({ ...form, details: e.target.value })}
-                        placeholder={copy.contact.detailsPlaceholder}
+                        value={form.notes}
+                        onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                        placeholder={copy.contact.notesPlaceholder}
                         className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
                       />
                     </div>
@@ -1117,7 +1174,7 @@ export default function App() {
 
                     <button
                       type="submit"
-                      className="rounded-lg bg-[#0B172A] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#142540] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B172A] whitespace-nowrap"
+                      className="rounded-lg bg-[#0B172A] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#142540] whitespace-nowrap"
                     >
                       {copy.contact.submit}
                     </button>
@@ -1131,7 +1188,7 @@ export default function App() {
 
       {/* Quiet Footer */}
       <footer className="border-t border-white/10 bg-[#06101F] py-12 text-slate-300">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 border-b border-white/10 pb-8 md:grid-cols-12">
             <div className="md:col-span-6">
               <p className="font-display text-lg font-bold text-white">{copy.brand}</p>
@@ -1152,17 +1209,17 @@ export default function App() {
             </div>
 
             <div className="flex flex-wrap items-start gap-x-6 gap-y-2 text-xs font-medium text-slate-300 md:col-span-6 md:justify-end">
-              <a href="#capabilities" className="hover:text-white whitespace-nowrap">
-                {copy.nav.capabilities}
+              <a href="#labor-categories" className="hover:text-white whitespace-nowrap">
+                {copy.nav.categories}
               </a>
-              <a href="#leadership" className="hover:text-white whitespace-nowrap">
-                {copy.nav.leadership}
+              <a href="#crew-builder" className="hover:text-white whitespace-nowrap">
+                {copy.nav.builder}
               </a>
-              <a href="#projects" className="hover:text-white whitespace-nowrap">
-                {copy.nav.projects}
+              <a href="#how-it-works" className="hover:text-white whitespace-nowrap">
+                {copy.nav.process}
               </a>
-              <a href="#standards" className="hover:text-white whitespace-nowrap">
-                {copy.nav.standards}
+              <a href="#blog" className="hover:text-white whitespace-nowrap">
+                {copy.nav.blog}
               </a>
               <a href="#contact" className="hover:text-white whitespace-nowrap">
                 {copy.nav.contact}
@@ -1192,13 +1249,13 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Compact Floating WhatsApp Action */}
+      {/* Compact Single-Line Floating WhatsApp Button */}
       <a
         href={`https://wa.me/${COMPANY_CONTACT.whatsappNumber}`}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={copy.whatsappFloat}
-        className="fixed right-5 bottom-5 z-40 inline-flex items-center gap-2 rounded-lg bg-[#0B172A] px-4 py-2.5 text-xs font-semibold text-white shadow-lg ring-1 ring-white/15 transition-colors hover:bg-[#142540] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B172A] whitespace-nowrap rtl:right-auto rtl:left-5"
+        className="fixed right-5 bottom-5 z-40 inline-flex items-center gap-2 rounded-lg bg-[#0B172A] px-4 py-2.5 text-xs font-semibold text-white shadow-lg ring-1 ring-white/15 transition-colors hover:bg-[#142540] whitespace-nowrap rtl:right-auto rtl:left-5"
       >
         <MessageCircle className="h-4 w-4 text-[#E2B649]" aria-hidden="true" />
         <span dir="ltr">{copy.whatsappFloat}</span>
@@ -1211,14 +1268,19 @@ export default function App() {
         locale={locale}
       />
 
-      <ProjectDetailModal
-        project={selectedProject}
+      <BlogPostModal
+        post={activePost}
         locale={locale}
-        onClose={() => setSelectedProject(null)}
-        onInquireSimilar={(projectTitle) =>
-          scrollToContactWithContext(
-            'manpower-supply',
-            `${isAr ? 'استفسار عن نطاق مشابه لمشروع:' : 'Inquiry regarding scope similar to:'} ${projectTitle}`
+        onClose={() => {
+          setActivePost(null);
+          if (window.location.hash.startsWith('#blog-')) {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+        }}
+        onRequestLabor={(topicTitle) =>
+          jumpToRequestForm(
+            'construction-labor',
+            `${isAr ? 'بخصوص المقال:' : 'Regarding article:'} ${topicTitle}`
           )
         }
       />

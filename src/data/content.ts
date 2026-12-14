@@ -1,39 +1,65 @@
 export type Locale = 'en' | 'ar';
 
-export type ProjectSector = 'Oil & Gas' | 'Public Works' | 'Manpower';
-export type ProjectStatus = 'Ongoing' | 'Completed';
+export type BlogCategory = 'Hiring Guides' | 'Labor Law' | 'Operations';
 
-export interface CapabilityItem {
+export interface LaborCategory {
   id: string;
   number: string;
   title: Record<Locale, string>;
   summary: Record<Locale, string>;
-  deliverables: Record<Locale, string[]>;
-  featured?: boolean;
+  roles: Record<Locale, string[]>;
+  availability: Record<Locale, string>;
   image?: string;
   imageAlt?: Record<Locale, string>;
 }
 
-export interface ProjectItem {
+export interface CrewRoleOption {
+  id: string;
+  categoryId: string;
+  label: Record<Locale, string>;
+  tier: 'skilled' | 'general';
+}
+
+export interface ContractModel {
   id: string;
   title: Record<Locale, string>;
-  client: Record<Locale, string>;
-  location: Record<Locale, string>;
-  status: ProjectStatus;
-  sector: ProjectSector;
-  year: string;
-  workforceDeployed: string;
-  summary: Record<Locale, string>;
-  scopeHighlights: Record<Locale, string[]>;
-  image?: string;
+  idealFor: Record<Locale, string>;
+  highlights: Record<Locale, string[]>;
+}
+
+export interface BlogPost {
+  id: string;
+  slug: string;
+  category: BlogCategory;
+  publishedDate: string;
+  displayDate: Record<Locale, string>;
+  readTime: Record<Locale, string>;
+  author: Record<Locale, string>;
+  title: Record<Locale, string>;
+  excerpt: Record<Locale, string>;
+  image: string;
+  imageAlt: Record<Locale, string>;
+  sections: {
+    heading: Record<Locale, string>;
+    body: Record<Locale, string>;
+  }[];
+  keyTakeaways: Record<Locale, string[]>;
+}
+
+export interface FaqItem {
+  id: string;
+  question: Record<Locale, string>;
+  answer: Record<Locale, string>;
 }
 
 export const IMAGES = {
-  hero: '/src/assets/images/hero_kuwait_infrastructure_1797187696258.jpg',
+  hero: '/src/assets/images/labor_construction_trades_1797237704871.jpg',
+  warehouse: '/src/assets/images/labor_warehouse_logistics_1797237704993.jpg',
+  cleaning: '/src/assets/images/labor_cleaning_facility_1797239725892.jpg',
+  engineers: '/src/assets/images/service_manpower_engineering_1797187697616.jpg',
   ceo: '/src/assets/images/ceo_waqas_portrait_1797187695536.jpg',
-  manpower: '/src/assets/images/service_manpower_engineering_1797187697616.jpg',
-  oilGas: '/src/assets/images/project_oil_gas_facility_1797187697291.jpg',
-  civilLandmark: '/src/assets/images/project_civil_landmark_1797187697367.jpg',
+  industrial: '/src/assets/images/project_oil_gas_facility_1797187697291.jpg',
+  commercial: '/src/assets/images/project_civil_landmark_1797187697367.jpg',
 } as const;
 
 export const COMPANY_CONTACT = {
@@ -44,609 +70,744 @@ export const COMPANY_CONTACT = {
   whatsappNumber: '96541028255',
   ceoEmail: 'ceo@kuwaitmanpowersupply.com',
   infoEmail: 'info@kuwaitmanpowersupply.com',
-  operationsEmail: 'operations@kuwaitmanpowersupply.com',
 } as const;
 
-export const CAPABILITIES: CapabilityItem[] = [
+export const KUWAIT_ZONES: { id: string; label: Record<Locale, string> }[] = [
+  { id: 'shuwaikh', label: { en: 'Shuwaikh Industrial', ar: 'الشويخ الصناعية' } },
+  { id: 'sabhan', label: { en: 'Sabhan & South Kuwait', ar: 'صبحان وجنوب الكويت' } },
+  { id: 'sulaibiya', label: { en: 'Sulaibiya Logistics', ar: 'الصليبية اللوجستية' } },
+  { id: 'kuwait-city', label: { en: 'Kuwait City & Sharq', ar: 'مدينة الكويت وشرق' } },
+  { id: 'ahmadi', label: { en: 'Ahmadi, Fahaheel & Shuaiba', ar: 'الأحمدي والفحيحيل والشعيبة' } },
+  { id: 'hawally-farwaniya', label: { en: 'Hawally & Al Farwaniyah', ar: 'حولي والفروانية' } },
+  { id: 'jahra', label: { en: 'Al Jahra & North Kuwait', ar: 'الجهراء وشمال الكويت' } },
+];
+
+export const LABOR_CATEGORIES: LaborCategory[] = [
   {
-    id: 'manpower-supply',
+    id: 'construction-labor',
     number: '01',
-    featured: true,
-    image: IMAGES.manpower,
+    image: IMAGES.hero,
     imageAlt: {
-      en: 'Certified engineers and site supervisors reviewing industrial blueprints in Kuwait',
-      ar: 'مهندسون ومشرفو مواقع معتمدون يراجعون المخططات الصناعية في الكويت',
+      en: 'Skilled construction masons, shuttering carpenters, and steel fixers on a Kuwait building site',
+      ar: 'فنيو البناء ونجارو المسلح والحدادون في موقع إنشاءات في دولة الكويت',
     },
     title: {
-      en: 'Skilled & Technical Manpower Supply',
-      ar: 'توريد الأيدي العاملة الفنية والمهنية',
+      en: 'Construction & Civil Labor',
+      ar: 'عمالة البناء والإنشاءات المدنية',
     },
     summary: {
-      en: 'Rapid mobilization of vetted engineers, QA/QC inspectors, HSE officers, certified welders, pipefitters, electricians, heavy equipment operators, and administrative personnel compliant with Kuwait Labor Law.',
-      ar: 'تعبئة سريعة للمهندسين المعتمدين، مفتشي الجودة، ضباط السلامة، اللحامين، فنيي الكهرباء والميكانيكا، مشغلي المعدات الثقيلة، والكوادر الإدارية وفق قانون العمل الكويتي.',
+      en: 'Trade-tested skilled tradesmen and general site helpers ready for residential villas, commercial towers, infrastructure, and civil maintenance across Kuwait.',
+      ar: 'حرفيون مفحوصون وعمالة مساعدة جاهزة لمشاريع الفلل والمباني التجارية والبنية التحتية والصيانة المدنية في جميع أنحاء الكويت.',
     },
-    deliverables: {
+    roles: {
       en: [
-        'Civil, Mechanical & Electrical Engineers',
-        '6G Welders, Fabricators & Riggers',
-        'NEBOSH / IOSH HSE Supervisors',
-        'Full Residency, Payroll & Site Transport',
+        'Masons, Plasterers & Tile Fixers',
+        'Shuttering Carpenters & Steel Fixers',
+        'Painters, Gypsum & Fit-Out Crew',
+        'General Site Helpers & Civil Laborers',
       ],
       ar: [
-        'مهندسون مدنيون وميكانيكيون وكهربائيون',
-        'لحامون معتمدون وفنيو تمديدات وأنابيب',
-        'مشرفو صحة وسلامة مهنية معتمدون',
-        'إدارة كاملة للإقامة والرواتب والنقل للمواقع',
+        'بناءون ومليسّون وفنيو بلاط وسيراميك',
+        'نجارو مسلح وحدادون معتمدون',
+        'صباغون وفنيو جبس وتشطيبات',
+        'عمالة مساعدة وعمالة مواقع مدنية',
       ],
+    },
+    availability: {
+      en: '24–48 hr dispatch · Short or long term',
+      ar: 'تعبئة خلال 24–48 ساعة · عقود قصيرة وطويلة',
     },
   },
   {
-    id: 'civil-construction',
+    id: 'warehouse-logistics',
     number: '02',
+    image: IMAGES.warehouse,
+    imageAlt: {
+      en: 'Uniformed warehouse loaders, pickers, and forklift operators organizing inventory in Kuwait',
+      ar: 'عمال المستودعات والفرز ومشغلو الرافعات الشوكية بزي موحد في مركز توزيع بالكويت',
+    },
     title: {
-      en: 'Civil Construction & Infrastructure',
-      ar: 'الإنشاءات المدنية والبنية التحتية',
+      en: 'Warehouse, Logistics & Factory Staff',
+      ar: 'عمالة المستودعات واللوجستيات والمصانع',
     },
     summary: {
-      en: 'Turnkey structural civil works for ministry complexes, healthcare facilities, schools, roads, drainage networks, and commercial buildings across all six Kuwait governorates.',
-      ar: 'أعمال إنشائية متكاملة للمجمعات الحكومية، المراكز الصحية، المدارس، الطرق وشبكات الصرف، والمباني التجارية في جميع محافظات الكويت.',
+      en: 'Dependable loading, packing, inventory checking, and production teams for distribution centers, cold storage, and factories in Shuwaikh, Sabhan, and Sulaibiya.',
+      ar: 'فرق تحميل وتغليف وجرد وخطوط إنتاج موثوقة لمراكز التوزيع والمخازن المبردة والمصانع في الشويخ وصبحان والصليبية.',
     },
-    deliverables: {
+    roles: {
       en: [
-        'Reinforced Concrete & Structural Steel',
-        'Roads, Storm Drainage & Earthworks',
-        'Turnkey Fit-Out & Handover',
+        'Loaders, Unloaders & Container Crews',
+        'Order Pickers, Packers & Quality Checkers',
+        'Licensed Forklift & Reach-Truck Operators',
+        'Factory Production & Packaging Helpers',
       ],
       ar: [
-        'الخرسانة المسلحة والهياكل الفولاذية',
-        'أعمال الطرق وشبكات الصرف الصحي',
-        'التشطيبات المتكاملة وتسليم المشاريع',
+        'عمال تحميل وتنزيل وتفريغ حاويات',
+        'عمال فرز وتجهيز طلبات وفحص جودة',
+        'مشغلو رافعات شوكية مرخصون',
+        'مساعدو خطوط الإنتاج والتعبئة في المصانع',
       ],
+    },
+    availability: {
+      en: 'Day & night shifts · Flexible headcount',
+      ar: 'ورديات صباحية ومسائية · أعداد مرنة',
     },
   },
   {
-    id: 'oil-gas-industrial',
+    id: 'cleaning-hospitality',
     number: '03',
+    image: IMAGES.cleaning,
+    imageAlt: {
+      en: 'Uniformed commercial cleaning staff maintaining a modern Kuwait office lobby',
+      ar: 'فريق نظافة تجارية بزي موحد يعتني بمدخل مبنى إداري حديث في الكويت',
+    },
     title: {
-      en: 'Oil & Gas and Industrial Support',
-      ar: 'دعم قطاع النفط والغاز والمنشآت الصناعية',
+      en: 'Commercial, Residential & Industrial Cleaning',
+      ar: 'عمالة النظافة التجارية والسكنية والصناعية',
     },
     summary: {
-      en: 'Specialized shutdown crews, substation civil construction, plant maintenance technicians, and workshop renovations aligned with K-Company safety protocols.',
-      ar: 'فرق متخصصة للصيانة الدورية والإنشاءات المدنية للمحطات الفرعية وتأهيل الورش وفق معايير السلامة لقطاع النفط.',
+      en: 'Trained, groomed, uniformed cleaning and hospitality staff for corporate offices, medical clinics, hotels, villas, factories, and post-construction handovers.',
+      ar: 'عمالة نظافة وضيافة مدربة وبزي رسمي للمكاتب والعيادات والفنادق والفلل والمصانع وتنظيف ما بعد البناء.',
     },
-    deliverables: {
+    roles: {
       en: [
-        'H2S & Confined Space Certified Teams',
-        'Substation & Control Room Civil Works',
-        'Plant Turnaround & Shutdown Support',
+        'Office, Tower & Clinic Cleaners',
+        'Hotel Housekeeping, Stewards & Pantry Staff',
+        'Factory, Warehouse & Post-Build Deep Cleaning',
+        'Office Boys, Tea Boys & Support Attendants',
       ],
       ar: [
-        'فرق مدربة على السلامة في مواقع النفط والغاز',
-        'الأعمال المدنية لغرف التحكم والمحطات الفرعية',
-        'دعم عمليات الصيانة الدورية والتوقفات الفنية',
+        'عمال نظافة للمكاتب والأبراج والعيادات',
+        'خدمات فندقية ومساعدو مطابخ وضيافة',
+        'تنظيف المصانع والمستودعات وما بعد البناء',
+        'مراسلون ومساعدو مكاتب وضيافة يومية',
       ],
+    },
+    availability: {
+      en: 'Uniformed · Daily, monthly or annual',
+      ar: 'زي موحد · عقود يومية أو شهرية أو سنوية',
     },
   },
   {
-    id: 'mep-engineering',
+    id: 'mep-technical',
     number: '04',
     title: {
-      en: 'Mechanical, Electrical & Plumbing (MEP)',
-      ar: 'الأعمال الميكانيكية والكهربائية والصحية (MEP)',
+      en: 'MEP & Technical Trades',
+      ar: 'فنيو الكهرباء والتكييف والسباكة (MEP)',
     },
     summary: {
-      en: 'End-to-end installation, testing, and commissioning of LV/MV electrical distribution, HVAC chillers, sanitary plumbing, and firefighting systems.',
-      ar: 'تركيب وفحص وتشغيل أنظمة التوزيع الكهربائي، التكييف المركزي، الشبكات الصحية، وأنظمة مكافحة الحريق.',
+      en: 'Qualified electromechanical technicians for new commercial installations, fit-out contractors, and preventive building maintenance contracts.',
+      ar: 'فنيون كهروميكانيكيون مؤهلون لأعمال التركيبات الجديدة ومقاولات التشطيب وعقود الصيانة الوقائية للمباني.',
     },
-    deliverables: {
+    roles: {
       en: [
-        'HVAC & Chilled Water Systems',
-        'Power Distribution & Low-Current',
-        'Firefighting & Sanitary Plumbing',
+        'Building & Industrial Electricians',
+        'HVAC & Chiller Maintenance Technicians',
+        'Plumbers, Pipefitters & Ductmen',
+        '6G Welders & Metal Fabricators',
       ],
       ar: [
-        'أنظمة التكييف والتبريد المركزي',
-        'تمديدات الطاقة والتيار الخفيف',
-        'أنظمة مكافحة الحريق والتمديدات الصحية',
+        'فنيو كهرباء مبانٍ ومنشآت صناعية',
+        'فنيو تكييف مركزي وتبريد',
+        'سباكون وفنيو أنابيب ومجاري هواء',
+        'لحامون معتمدون وفنيو تشكيل معادن',
       ],
+    },
+    availability: {
+      en: 'Trade-verified · Monthly or project basis',
+      ar: 'فحص فني مسبق · عقود شهرية أو للمشاريع',
     },
   },
   {
-    id: 'facility-management',
+    id: 'transport-industrial',
     number: '05',
     title: {
-      en: 'Facility Management & Premises Operations',
-      ar: 'إدارة المرافق وتشغيل وصيانة المباني',
+      en: 'Staff Transport & Industrial Support',
+      ar: 'نقل العمالة ودعم المواقع الصناعية والنفطية',
     },
     summary: {
-      en: 'Preventive and corrective building maintenance, hard and soft services, and 24/7 technical call-out coverage for government and corporate premises.',
-      ar: 'الصيانة الوقائية والتصحيحية للمباني، وخدمات التشغيل الشاملة مع استجابة فنية على مدار الساعة للمنشآت الحكومية والخاصة.',
+      en: 'Scheduled daily bus and van transport for labor crews paired with safety-inducted industrial helpers, scaffolders, and riggers for Ahmadi and Shuaiba zones.',
+      ar: 'نقل يومي منتظم للعمالة بالحافلات والفانات مع عمالة صناعية مدربة على السلامة وفنيي سقالات لمناطق الأحمدي والشعيبة.',
     },
-    deliverables: {
+    roles: {
       en: [
-        'Planned Preventive Maintenance (PPM)',
-        '24/7 Emergency Technical Response',
-        'Asset Lifecycle & Energy Audits',
+        'Daily Crew Bus & Van Transport Logistics',
+        'Industrial Helpers & Fire Watchers',
+        'Certified Scaffolders & Riggers',
+        'Shutdown & Plant Turnaround Labor',
       ],
       ar: [
-        'برامج الصيانة الوقائية المجدولة',
-        'فرق طوارئ فنية على مدار الساعة',
-        'إدارة دورة حياة الأصول وكفاءة الطاقة',
+        'نقل يومي منتظم للعمال إلى مواقع العمل',
+        'مساعدون صناعيون ومراقبو سلامة وحريق',
+        'فنيو سقالات ورفع أحمال معتمدون',
+        'فرق عمالة لأعمال الصيانة والتوقفات',
+      ],
+    },
+    availability: {
+      en: 'PPE compliant · All Kuwait industrial zones',
+      ar: 'معدات وقاية كاملة · كافة المناطق الصناعية',
+    },
+  },
+];
+
+export const CREW_ROLES: CrewRoleOption[] = [
+  {
+    id: 'general-helper',
+    categoryId: 'construction-labor',
+    label: { en: 'General Site Helpers', ar: 'عمالة مساعدة عامة' },
+    tier: 'general',
+  },
+  {
+    id: 'mason-plasterer',
+    categoryId: 'construction-labor',
+    label: { en: 'Masons & Plasterers', ar: 'بناءون ومليسّون' },
+    tier: 'skilled',
+  },
+  {
+    id: 'carpenter-steelfixer',
+    categoryId: 'construction-labor',
+    label: { en: 'Carpenters & Steel Fixers', ar: 'نجارو مسلح وحدادون' },
+    tier: 'skilled',
+  },
+  {
+    id: 'warehouse-loader',
+    categoryId: 'warehouse-logistics',
+    label: { en: 'Warehouse Loaders & Packers', ar: 'عمال تحميل وتغليف مستودعات' },
+    tier: 'general',
+  },
+  {
+    id: 'forklift-operator',
+    categoryId: 'warehouse-logistics',
+    label: { en: 'Forklift Operators', ar: 'مشغلو رافعات شوكية' },
+    tier: 'skilled',
+  },
+  {
+    id: 'electrician-plumber',
+    categoryId: 'mep-technical',
+    label: { en: 'Electricians & Plumbers', ar: 'فنيو كهرباء وسباكة' },
+    tier: 'skilled',
+  },
+  {
+    id: 'hvac-welder',
+    categoryId: 'mep-technical',
+    label: { en: 'HVAC Techs & Welders', ar: 'فنيو تكييف ولحامون' },
+    tier: 'skilled',
+  },
+  {
+    id: 'commercial-cleaner',
+    categoryId: 'cleaning-hospitality',
+    label: { en: 'Commercial Cleaners & Office Boys', ar: 'عمال نظافة وضيافة مكاتب' },
+    tier: 'general',
+  },
+  {
+    id: 'industrial-rigger',
+    categoryId: 'transport-industrial',
+    label: { en: 'Industrial Helpers & Scaffolders', ar: 'مساعدون صناعيون وسقالات' },
+    tier: 'skilled',
+  },
+];
+
+export const CONTRACT_MODELS: ContractModel[] = [
+  {
+    id: 'short-term',
+    title: { en: 'Short-Term / Surge Supply', ar: 'توريد قصير الأجل / ذروة العمل' },
+    idealFor: {
+      en: 'Container unloading, shutdowns, events, and 1–4 week site peaks',
+      ar: 'تفريغ الحاويات، التوقفات الفنية، والمشاريع المؤقتة من أسبوع إلى شهر',
+    },
+    highlights: {
+      en: [
+        '24–48 hour mobilization from Kuwait pool',
+        'No permanent sponsorship or indemnity burden',
+        'Simple weekly or project-end invoicing',
+      ],
+      ar: [
+        'تعبئة خلال 24–48 ساعة من الكوادر المتوفرة',
+        'دون أعباء كفالة دائمة أو مكافآت نهاية خدمة',
+        'فواتير أسبوعية واضحة أو بنهاية المهمة',
       ],
     },
   },
   {
-    id: 'scaffolding-logistics',
-    number: '06',
-    title: {
-      en: 'Scaffolding & Site Equipment Logistics',
-      ar: 'السقالات الصناعية ولوجستيات المعدات',
+    id: 'monthly-project',
+    title: { en: 'Monthly Project Supply', ar: 'توريد شهري للمشاريع' },
+    idealFor: {
+      en: 'Active construction sites, fit-outs, and 1–11 month warehouse contracts',
+      ar: 'مواقع البناء النشطة والتشطيبات وعقود المستودعات من شهر حتى 11 شهراً',
     },
-    summary: {
-      en: 'Third-party inspected industrial scaffolding erection, dismantling, and heavy construction equipment mobilization with certified operators.',
-      ar: 'توريد وتركيب وفك السقالات الصناعية المعتمدة، وتوفير المعدات الثقيلة للمواقع مع مشغلين مرخصين.',
-    },
-    deliverables: {
+    highlights: {
       en: [
-        'BS / OSHA Compliant Scaffolding',
-        'Cranes, Forklifts & Site Transport',
-        'Certified Rigging & Inspection Tags',
+        'Scale headcount up or down each month',
+        'Signed daily timesheets & managed bank payroll',
+        '24–48 hr free worker replacement guarantee',
       ],
       ar: [
-        'سقالات صناعية مطابقة للمعايير العالمية',
-        'رافعات ومعدات ثقيلة ونقل للمواقع',
-        'فحص دوري وشهادات سلامة معتمدة',
+        'مرونة زيادة أو تقليص الأعداد شهرياً',
+        'كشوف حضور يومية وإدارة رواتب بنكية كاملة',
+        'ضمان استبدال مجاني خلال 24–48 ساعة',
+      ],
+    },
+  },
+  {
+    id: 'annual-managed',
+    title: { en: 'Annual Managed Workforce', ar: 'عقود سنوية مدارة بالكامل' },
+    idealFor: {
+      en: 'Distribution hubs, factories, clinics, towers, and facility teams',
+      ar: 'مراكز التوزيع، المصانع، العيادات، الأبراج، وفرق المرافق الدائمة',
+    },
+    highlights: {
+      en: [
+        'Preferred annual unit rates & dedicated supervisor',
+        'Full residency, housing, transport & leave relief',
+        'Zero coverage gaps during holidays or sick days',
+      ],
+      ar: [
+        'أسعار سنوية تفضيلية ومشرف حساب مخصص',
+        'إقامة وسكن ونقل وتغطية بدلاء أثناء الإجازات',
+        'استمرارية تامة للعمل دون أي انقطاع',
       ],
     },
   },
 ];
 
-export const PROJECTS: ProjectItem[] = [
+export const BLOG_POSTS: BlogPost[] = [
   {
-    id: 'south-khaitan-medical',
+    id: 'hire-construction-labor-kuwait',
+    slug: 'how-to-hire-compliant-construction-labor-in-kuwait',
+    category: 'Hiring Guides',
+    publishedDate: '2026-12-08',
+    displayDate: { en: 'Dec 8, 2026', ar: '8 ديسمبر 2026' },
+    readTime: { en: '4 min read', ar: '4 دقائق للقراءة' },
+    author: { en: 'Waqas Chauhdry, CEO', ar: 'وقاص شودري، الرئيس التنفيذي' },
     title: {
-      en: 'Medical Center in South Khaitan',
-      ar: 'المركز الصحي في جنوب خيطان',
+      en: 'How to Hire Compliant Construction & Civil Labor in Kuwait (2026 Guide)',
+      ar: 'دليل استقدام وتوظيف عمالة البناء والإنشاءات القانونية في الكويت (2026)',
     },
-    client: {
-      en: 'Public Authority for Housing Welfare (PAHW)',
-      ar: 'المؤسسة العامة للرعاية السكنية',
+    excerpt: {
+      en: 'A practical employer checklist for sourcing masons, carpenters, steel fixers, and helpers in Kuwait without visa delays or site compliance risks.',
+      ar: 'قائمة عملية لأصحاب المشاريع لتوفير البناءين والنجارين والحدادين والعمالة المساعدة في الكويت دون مخاطر إقامة أو تأخير.',
     },
-    location: { en: 'South Khaitan, Kuwait', ar: 'جنوب خيطان، الكويت' },
-    status: 'Ongoing',
-    sector: 'Public Works',
-    year: '2024–Present',
-    workforceDeployed: '95 Specialists',
-    image: IMAGES.civilLandmark,
-    summary: {
-      en: 'Civil construction, medical-grade MEP installations, and dedicated site technical staffing for a full-service public healthcare facility.',
-      ar: 'أعمال الإنشاءات المدنية والأنظمة الكهروميكانيكية الطبية وتوفير الكوادر الفنية لمركز صحي حكومي متكامل.',
+    image: IMAGES.hero,
+    imageAlt: {
+      en: 'Construction team reviewing site measurements in Kuwait',
+      ar: 'فريق بناء يراجع القياسات الهندسية في موقع بالكويت',
     },
-    scopeHighlights: {
+    sections: [
+      {
+        heading: {
+          en: '1. Define Exact Trade Ratios Before Requesting Quotes',
+          ar: '1. تحديد التخصصات والأعداد بدقة قبل طلب العرض',
+        },
+        body: {
+          en: 'Many Kuwait construction sites lose time during the first two weeks because labor requests bundle skilled trades with general helpers. Separating your requirement into exact counts—such as block masons, shuttering carpenters, steel fixers, and site helpers—allows your labor supply partner to test skills upfront and quote accurate hourly or monthly rates.',
+          ar: 'تخسر العديد من مشاريع البناء في الكويت وقتاً ثميناً بسبب دمج العمالة الماهرة مع العمالة المساعدة في طلب واحد. تقسيم الاحتياج بوضوح بين البناءين ونجاري المسلح والحدادين والعمال المساعدين يتيح لمزود العمالة اختبار الكفاءة مسبقاً وتقديم تسعيرة دقيقة.',
+        },
+      },
+      {
+        heading: {
+          en: '2. Verify Article 18 Sponsorship & Payroll Documentation',
+          ar: '2. التحقق من الإقامة القانونية (مادة 18) وتحويل الرواتب',
+        },
+        body: {
+          en: 'Under Kuwait labor regulations, project owners and main contractors carry compliance risk if unregistered workers are found on site. Always partner with a licensed manpower supplier that maintains active Civil IDs, valid Article 18 work permits, medical insurance, and bank-transferred wages for every worker deployed.',
+          ar: 'وفق أنظمة العمل في الكويت، يتحمل المقاول الرئيسي مسؤولية وجود عمالة مخالفة في الموقع. احرص دائماً على التعاقد مع شركة توريد عمالة مرخصة توفر بطاقات مدنية سارية وإقامات عمل نظامية وتأميناً صحياً وتحويل رواتب بنكي منتظم.',
+        },
+      },
+      {
+        heading: {
+          en: '3. Plan Site Transport, PPE, and Replacement Terms Early',
+          ar: '3. الاتفاق المسبق على النقل ومعدات السلامة وضمان الاستبدال',
+        },
+        body: {
+          en: 'Clarify whether your contract includes worker accommodation, daily site transport, and basic PPE (helmets, vests, safety boots). A dependable labor supply agreement also specifies a clear 24-to-48-hour replacement clause so productivity never stalls if a worker is absent or underperforms.',
+          ar: 'تأكد من توضيح شمول العقد للسكن والنقل اليومي ومعدات الوقاية الشخصية. كما يضمن عقد التوريد الاحترافي بند استبدال سريع خلال 24 إلى 48 ساعة لضمان عدم توقف العمل في الموقع.',
+        },
+      },
+    ],
+    keyTakeaways: {
       en: [
-        'Structural concrete shell and limestone facade finishes',
-        'Medical gas piping, cleanroom HVAC, and backup power',
-        'Full QA/QC documentation and PAHW compliance supervision',
+        'List exact skilled vs. helper headcounts for faster 24–48 hr mobilization.',
+        'Confirm valid Civil IDs, Article 18 residency, and payroll records before site entry.',
+        'Lock in a clear worker replacement guarantee and transport schedule in writing.',
       ],
       ar: [
-        'الهيكل الخرساني وتشطيبات الواجهات الحجرية',
-        'شبكات الغازات الطبية والتكييف المعقم والطاقة الاحتياطية',
-        'توثيق كامل للجودة والامتثال لمتطلبات المؤسسة',
+        'حدد أعداد العمالة الماهرة والمساعدة بدقة لضمان تعبئة خلال 24–48 ساعة.',
+        'تحقق من البطاقات المدنية وسجل الرواتب قبل دخول العمال للموقع.',
+        'ثبّت شرط الاستبدال السريع وجدول النقل كتابياً في العقد.',
       ],
     },
   },
   {
-    id: 'koc-premises-part-2',
+    id: 'warehouse-labor-contracts-kuwait',
+    slug: 'short-term-vs-long-term-warehouse-labor-contracts-kuwait',
+    category: 'Operations',
+    publishedDate: '2026-11-24',
+    displayDate: { en: 'Nov 24, 2026', ar: '24 نوفمبر 2026' },
+    readTime: { en: '3 min read', ar: '3 دقائق للقراءة' },
+    author: { en: 'KMS Operations Desk', ar: 'مكتب عمليات KMS' },
     title: {
-      en: 'Maintenance Services for Company Premises – Part II',
-      ar: 'خدمات صيانة مباني ومنشآت الشركة – الجزء الثاني',
+      en: 'Short-Term vs. Long-Term Warehouse Labor Contracts in Kuwait',
+      ar: 'العقود قصيرة الأجل مقابل طويلة الأجل لعمالة المستودعات في الكويت',
     },
-    client: {
-      en: 'Kuwait Oil Company (KOC)',
-      ar: 'شركة نفط الكويت (KOC)',
+    excerpt: {
+      en: 'How distribution centers in Shuwaikh, Sabhan, and Sulaibiya balance seasonal shipping spikes with steady warehouse staffing costs.',
+      ar: 'كيف توازن مراكز التوزيع في الشويخ وصبحان والصليبية بين ذروة الشحن الموسمية وتكلفة العمالة الثابتة.',
     },
-    location: { en: 'Ahmadi & Operational Areas', ar: 'الأحمدي والمناطق التشغيلية' },
-    status: 'Ongoing',
-    sector: 'Oil & Gas',
-    year: '2024–Present',
-    workforceDeployed: '140 Technicians',
-    image: IMAGES.oilGas,
-    summary: {
-      en: 'Multi-trade preventive and corrective civil, electrical, and plumbing maintenance across operational buildings and company premises.',
-      ar: 'أعمال الصيانة الوقائية والتصحيحية المدنية والكهربائية والصحية متعددة التخصصات لمنشآت ومباني الشركة التشغيلية.',
+    image: IMAGES.warehouse,
+    imageAlt: {
+      en: 'Warehouse pickers and forklift operator organizing shipments in Kuwait',
+      ar: 'عمال مستودعات ومشغل رافعة شوكية ينظمون البضائع في الكويت',
     },
-    scopeHighlights: {
+    sections: [
+      {
+        heading: {
+          en: 'When Short-Term Labor Supply Makes Financial Sense',
+          ar: 'متى تكون العقود قصيرة الأجل الخيار الأوفر؟',
+        },
+        body: {
+          en: 'Container arrivals, Ramadan retail surges, and quarterly inventory counts create sudden spikes in loading and packing volume. Short-term monthly or weekly labor contracts let warehouse managers scale up pickers, loaders, and helpers immediately without adding permanent visa and end-of-service indemnity liabilities.',
+          ar: 'وصول الحاويات ومواسم الذروة التجارية والجرد الفصلي ترفع حجم العمل فجأة. تمنحك العقود الأسبوعية والشهرية مرونة زيادة عمال التحميل والتغليف فوراً دون أعباء الإقامة الدائمة ومكافأة نهاية الخدمة.',
+        },
+      },
+      {
+        heading: {
+          en: 'When Annual Manpower Contracts Deliver Better Continuity',
+          ar: 'متى تحقق العقود السنوية استقراراً وكفاءة أعلى؟',
+        },
+        body: {
+          en: 'For continuous cold-chain logistics, barcode inventory handling, and certified forklift operations, long-term annual supply contracts provide lower monthly unit rates and workers who already understand your warehouse layout and safety procedures.',
+          ar: 'في المستودعات المبردة وعمليات الجرد بالباركود وتشغيل الرافعات الشوكية، توفر العقود السنوية تكلفة شهرية أقل وفريقاً متمرساً يعرف نظام المخزن وإجراءات السلامة.',
+        },
+      },
+    ],
+    keyTakeaways: {
       en: [
-        'Dedicated rapid-response MEP & civil maintenance teams',
-        'Zero-LTI HSE track record across active energy zones',
-        'Preventive inspection scheduling and parts procurement',
+        'Use a hybrid model: keep a lean core team on annual contract and add monthly loaders for peak shipments.',
+        'Outsourced manpower shifts recruitment, housing, and indemnity administration off your HR team.',
       ],
       ar: [
-        'فرق صيانة مدنية وكهروميكانيكية سريعة الاستجابة',
-        'سجل سلامة خالٍ من الإصابات في المواقع النفطية',
-        'جداول فحص وقائية وتوريد قطع الغيار المعتمدة',
+        'اعتمد نموذجاً مرناً: فريق أساسي بعقد سنوي مع تعزيز شهري في مواسم الشحن المرتفع.',
+        'الاستعانة بشركة توريد عمالة تخفف أعباء التوظيف والسكن والرواتب عن إدارتك.',
       ],
     },
   },
   {
-    id: 'pic-manpower-supply',
+    id: 'kuwait-labor-law-employer-checklist',
+    slug: 'kuwait-labor-law-residency-and-summer-work-rules',
+    category: 'Labor Law',
+    publishedDate: '2026-11-10',
+    displayDate: { en: 'Nov 10, 2026', ar: '10 نوفمبر 2026' },
+    readTime: { en: '5 min read', ar: '5 دقائق للقراءة' },
+    author: { en: 'Waqas Chauhdry, CEO', ar: 'وقاص شودري، الرئيس التنفيذي' },
     title: {
-      en: 'Technical, Administrative & Financial Manpower Supply',
-      ar: 'توريد الكوادر الفنية والإدارية والمالية',
+      en: 'Kuwait Labor Law, Residency & Summer Midday Work Rules Explained',
+      ar: 'قانون العمل الكويتي وقواعد الإقامة وحظر العمل الصيفي لأصحاب الأعمال',
     },
-    client: {
-      en: 'Petrochemical Industries Company (PIC)',
-      ar: 'شركة صناعة الكيماويات البترولية (PIC)',
+    excerpt: {
+      en: 'Essential compliance checkpoints every site manager in Kuwait should confirm before onboarding external manpower teams.',
+      ar: 'أهم نقاط الامتثال القانوني التي يجب على كل مدير موقع في الكويت التأكد منها قبل استلام فرق العمالة.',
     },
-    location: { en: 'Shuaiba Industrial Area', ar: 'منطقة الشعيبة الصناعية' },
-    status: 'Completed',
-    sector: 'Manpower',
-    year: '2023',
-    workforceDeployed: '110 Personnel',
-    summary: {
-      en: 'Long-term deployment of screened technical coordinators, document controllers, financial analysts, and administrative officers.',
-      ar: 'توفير طويل الأمد للمنسقين الفنيين ومراقبي الوثائق والمحللين الماليين والكوادر الإدارية المتخصصة.',
+    image: IMAGES.engineers,
+    imageAlt: {
+      en: 'Site safety supervisors reviewing compliance checklist in Kuwait',
+      ar: 'مشرفو السلامة يراجعون قائمة الامتثال المهني في موقع بالكويت',
     },
-    scopeHighlights: {
+    sections: [
+      {
+        heading: {
+          en: 'Mandatory Summer Midday Work Ban (June 1 – August 31)',
+          ar: 'حظر العمل في الأماكن المكشوفة صيفاً (1 يونيو – 31 أغسطس)',
+        },
+        body: {
+          en: 'Kuwait enforces an annual ban on outdoor work in direct sunlight between 11:00 AM and 4:00 PM from June 1 through August 31. Compliant labor suppliers restructure shift schedules into early-morning or evening blocks so projects stay on track while protecting worker health and avoiding PAM fines.',
+          ar: 'تطبق دولة الكويت قرار حظر العمل في الأماكن المكشوفة تحت أشعة الشمس من الساعة 11 صباحاً حتى 4 عصراً بين 1 يونيو و31 أغسطس. تنظم شركات التوريد الملتزمة الورديات صباحاً باكراً أو مساءً لحماية العمال وتفادي الغرامات.',
+        },
+      },
+      {
+        heading: {
+          en: 'Transparent Attendance, Overtime, and Bank Wage Transfers',
+          ar: 'شفافية الحضور والعمل الإضافي وتحويل الأجور',
+        },
+        body: {
+          en: 'Maintaining signed daily timesheets and ensuring timely wage transfers prevents worker disputes and protects client reputation on ministry and oil-sector projects. At KMS, every client receives clear monthly attendance logs paired with compliant payroll administration.',
+          ar: 'توثيق ساعات الحضور اليومية وتحويل الأجور بانتظام يمنع النزاعات العمالية ويحمي سمعة المشروع. في KMS، يحصل كل عميل على كشوف حضور شهرية واضحة مع إدارة رواتب نظامية بالكامل.',
+        },
+      },
+    ],
+    keyTakeaways: {
       en: [
-        '98.5% retention rate across multi-year contract tenure',
-        'Full Kuwait Labor Law payroll, leave, and indemnity administration',
-        '48-hour replacement guarantee for critical site roles',
+        'Adjust outdoor shifts between June 1 and August 31 to comply with 11:00 AM–4:00 PM restrictions.',
+        'Request copies of valid work permits and daily timesheet procedures from your labor supplier.',
       ],
       ar: [
-        'نسبة استقرار وظيفي 98.5% طوال مدة العقد',
-        'إدارة كاملة للرواتب والإجازات وفق قانون العمل الكويتي',
-        'ضمان الاستبدال خلال 48 ساعة للأدوار التشغيلية الحرجة',
+        'عدّل أوقات العمل الميداني صيفاً للالتزام بساعات الحظر (11 صباحاً – 4 عصراً).',
+        'اطلب نسخاً من تصاريح العمل وآلية توثيق الحضور اليومي من مزود العمالة.',
       ],
     },
   },
   {
-    id: 'hawally-courts-complex',
+    id: 'outsourcing-cleaning-facility-staff-kuwait',
+    slug: 'why-outsourcing-commercial-cleaning-staff-cuts-overhead',
+    category: 'Hiring Guides',
+    publishedDate: '2026-10-28',
+    displayDate: { en: 'Oct 28, 2026', ar: '28 أكتوبر 2026' },
+    readTime: { en: '3 min read', ar: '3 دقائق للقراءة' },
+    author: { en: 'KMS Operations Desk', ar: 'مكتب عمليات KMS' },
     title: {
-      en: 'Hawally Courts Complex – Construction & Furnishing',
-      ar: 'مجمع محاكم حولي – الإنشاء والتأثيث',
+      en: 'Why Outsourcing Commercial Cleaning & Facility Staff Cuts Overhead',
+      ar: 'لماذا يقلل التعاقد الخارجي لعمالة النظافة والمرافق من التكاليف التشغيلية؟',
     },
-    client: {
-      en: 'Ministry of Public Works (MPW)',
-      ar: 'وزارة الأشغال العامة',
+    excerpt: {
+      en: 'See how offices, medical clinics, hotels, and commercial towers in Kuwait eliminate recruitment downtime by hiring managed cleaning teams.',
+      ar: 'كيف تتجنب المكاتب والعيادات والفنادق والأبراج في الكويت تكاليف التوظيف وغياب الموظفين عبر فرق النظافة المدارة.',
     },
-    location: { en: 'Hawally Governorate', ar: 'محافظة حولي' },
-    status: 'Completed',
-    sector: 'Public Works',
-    year: '2022',
-    workforceDeployed: '165 Engineers & Trades',
-    summary: {
-      en: 'Major judicial landmark encompassing structural construction, acoustic courtrooms, security systems, and turnkey interior furnishing.',
-      ar: 'معلم قضائي بارز يشمل الأعمال الإنشائية، تجهيز قاعات المحاكم، أنظمة الأمن، والتأثيث الداخلي المتكامل.',
+    image: IMAGES.cleaning,
+    imageAlt: {
+      en: 'Uniformed commercial cleaning team polishing glass in a Kuwait corporate lobby',
+      ar: 'فريق نظافة بزي موحد يعمل داخل مدخل مبنى تجاري في الكويت',
     },
-    scopeHighlights: {
+    sections: [
+      {
+        heading: {
+          en: 'Zero Coverage Gaps During Annual Leave or Sick Days',
+          ar: 'استمرارية كاملة دون انقطاع أثناء الإجازات',
+        },
+        body: {
+          en: 'When businesses sponsor cleaning and tea-boy staff directly, a single unplanned absence leaves reception areas or clinics understaffed. Outsourcing through Kuwait Manpower Supply guarantees trained backup coverage and consistent uniform standards every working day.',
+          ar: 'عند توظيف عمال النظافة والضيافة مباشرة، يتسبب أي غياب مفاجئ في إرباك العمل اليومي. التعاقد عبر شركة الكويت لتوريد الأيدي العاملة يضمن بديلاً مدرباً ومظهراً مهنياً منتظماً طوال العام.',
+        },
+      },
+      {
+        heading: {
+          en: 'Predictable Monthly Budgeting',
+          ar: 'ميزانية شهرية واضحة وثابتة',
+        },
+        body: {
+          en: 'Instead of budgeting separately for airfare, residency renewals, uniforms, accommodation, and end-of-service benefits, facility managers pay one predictable monthly invoice while KMS oversees supervision and quality checks.',
+          ar: 'بدلاً من حساب تذاكر السفر وتجديد الإقامات والسكن والزي الموحد ومكافآت نهاية الخدمة بشكل منفصل، تدفع فاتورة شهرية واضحة بينما تتولى KMS الإشراف الكامل.',
+        },
+      },
+    ],
+    keyTakeaways: {
       en: [
-        'High-security public and judicial circulation zones',
-        'Integrated BMS, CCTV, and acoustic wood paneling',
-        'Delivered in full compliance with MPW specifications',
+        'One predictable monthly invoice covers residency, payroll, uniforms, and backup relief.',
+        'Ideal for offices, medical centers, hotels, schools, and post-construction handovers.',
       ],
       ar: [
-        'مسارات آمنة ومنفصلة للقضاة والمراجعين',
-        'أنظمة إدارة مباني متكاملة وعزل صوتي متطور',
-        'تسليم كامل مطابق لمواصفات وزارة الأشغال العامة',
+        'فاتورة شهرية واحدة تشمل الإقامة والرواتب والزي الموحد وتغطية البدلاء.',
+        'مثالية للمكاتب والمراكز الطبية والفنادق والمدارس وتنظيف ما بعد البناء.',
       ],
     },
   },
   {
-    id: 'koc-control-substation',
+    id: 'mep-technical-manpower-checklist',
+    slug: 'mep-technical-manpower-checklist-kuwait',
+    category: 'Hiring Guides',
+    publishedDate: '2026-10-14',
+    displayDate: { en: 'Oct 14, 2026', ar: '14 أكتوبر 2026' },
+    readTime: { en: '4 min read', ar: '4 دقائق للقراءة' },
+    author: { en: 'Waqas Chauhdry, CEO', ar: 'وقاص شودري، الرئيس التنفيذي' },
     title: {
-      en: 'Civil Works for Control Centre & Substation Buildings',
-      ar: 'الأعمال المدنية لمركز التحكم ومباني المحطات الفرعية',
+      en: 'MEP & Technical Manpower Checklist: Hiring Verified Electricians, Plumbers & HVAC Techs',
+      ar: 'قائمة فحص الكوادر الفنية (MEP): توظيف فنيي الكهرباء والتكييف والسباكة المعتمدين',
     },
-    client: {
-      en: 'Kuwait Oil Company (KOC)',
-      ar: 'شركة نفط الكويت (KOC)',
+    excerpt: {
+      en: 'Avoid costly rework on commercial fit-outs and building maintenance by vetting MEP technicians properly before day one.',
+      ar: 'تجنب أخطاء التنفيذ المكلفة في التشطيبات وصيانة المباني عبر فحص الكوادر الكهروميكانيكية قبل المباشرة.',
     },
-    location: { en: 'North & South Kuwait Fields', ar: 'حقول شمال وجنوب الكويت' },
-    status: 'Completed',
-    sector: 'Oil & Gas',
-    year: '2022',
-    workforceDeployed: '80 Specialists',
-    summary: {
-      en: 'Heavy-duty blast-resistant civil construction, cable trenches, equipment foundations, and control room finishes for power substations.',
-      ar: 'أعمال مدنية عالية التحمل، قنوات كابلات، قواعد معدات، وتشطيبات غرف التحكم للمحطات الكهربائية الفرعية.',
+    image: IMAGES.industrial,
+    imageAlt: {
+      en: 'Modern electrical substation and industrial facility building in Kuwait',
+      ar: 'منشأة صناعية ومحطة كهربائية حديثة في الكويت',
     },
-    scopeHighlights: {
+    sections: [
+      {
+        heading: {
+          en: 'Match Technician Skill Grade to Scope Complexity',
+          ar: 'مطابقة مستوى الفني مع طبيعة العمل المطلوب',
+        },
+        body: {
+          en: 'Conduit pulling and basic fixture installation require a different skill tier than main distribution board (MDB) termination or chiller troubleshooting. Clearly specifying whether you need lead technicians, assistant technicians, or multi-skill maintenance teams prevents delays and saves budget.',
+          ar: 'تختلف المهارة المطلوبة لتمديد الكابلات عن مهارة ربط اللوحات الكهربائية الرئيسية أو صيانة أنظمة التبريد المركزي. تحديد الحاجة بين فني أول وفني مساعد يسرّع الإنجاز ويضبط التكلفة.',
+        },
+      },
+      {
+        heading: {
+          en: 'Confirm Hand Tools, Safety Gear & Testing Readiness',
+          ar: 'التأكد من جاهزية الأدوات ومعدات السلامة',
+        },
+        body: {
+          en: 'Before deployment, align with your manpower supplier on basic hand tool kits, insulated footwear, safety harnesses for elevated ducting, and trade test certifications so MEP crews begin productive work immediately upon arrival.',
+          ar: 'قبل المباشرة، نسّق مع مزود العمالة حول حقيبة الأدوات الأساسية والأحذية العازلة وأحزمة السلامة للعمل على الارتفاعات ليبدأ الفريق العمل فور الوصول.',
+        },
+      },
+    ],
+    keyTakeaways: {
       en: [
-        'Precision heavy equipment foundations and cable basements',
-        'Strict adherence to KOC permit-to-work and HSE standards',
-        'Zero rework on structural concrete QA inspections',
+        'Separate lead MEP technicians from assistant helpers to optimize monthly crew budgets.',
+        'Verify practical trade experience on Kuwait MEW electrical and HVAC standards.',
       ],
       ar: [
-        'قواعد دقيقة للمعدات الثقيلة وسراديب الكابلات',
-        'التزام صارم بتصاريح العمل ومعايير السلامة النفطية',
-        'اعتماد فوري لجميع فحوصات جودة الخرسانة',
+        'افصل بين الفنيين الأوائل والمساعدين لضبط الميزانية الشهرية للطاقم.',
+        'تحقق من الخبرة العملية وفق معايير وزارة الكهرباء والماء والتكييف في الكويت.',
       ],
     },
   },
   {
-    id: 'farwaniya-police-hq',
+    id: 'staff-transport-accommodation-kuwait',
+    slug: 'staff-transport-and-accommodation-kuwait-job-sites',
+    category: 'Operations',
+    publishedDate: '2026-10-02',
+    displayDate: { en: 'Oct 2, 2026', ar: '2 أكتوبر 2026' },
+    readTime: { en: '3 min read', ar: '3 دقائق للقراءة' },
+    author: { en: 'KMS Operations Desk', ar: 'مكتب عمليات KMS' },
     title: {
-      en: 'Al Farwaniyah Police Headquarters',
-      ar: 'مبنى مديرية أمن الفروانية',
+      en: 'Staff Transport & Accommodation: Keeping Kuwait Job Sites on Schedule',
+      ar: 'نقل وسكن العمالة: كيف تضمن التزام الفرق بمواعيد العمل في مواقع الكويت؟',
     },
-    client: {
-      en: 'Ministry of Public Works (MPW)',
-      ar: 'وزارة الأشغال العامة',
+    excerpt: {
+      en: 'Why bundled accommodation and daily bus transport reduce morning late arrivals across Shuwaikh, Sabhan, and Ahmadi sites.',
+      ar: 'لماذا يقلل السكن المنظم والنقل اليومي المجدول من تأخر العمال في مواقع الشويخ وصبحان والأحمدي.',
     },
-    location: { en: 'Al Farwaniyah Governorate', ar: 'محافظة الفروانية' },
-    status: 'Completed',
-    sector: 'Public Works',
-    year: '2021',
-    workforceDeployed: '120 Personnel',
-    summary: {
-      en: 'Command headquarters building featuring reinforced perimeter security, communications infrastructure, and multi-floor administrative offices.',
-      ar: 'مبنى قيادة أمني متكامل يضم تحصينات أمنية وبنية تحتية للاتصالات ومكاتب إدارية متعددة الطوابق.',
+    image: IMAGES.commercial,
+    imageAlt: {
+      en: 'Commercial development project exterior in Kuwait',
+      ar: 'واجهة مشروع تجاري حديث في دولة الكويت',
     },
-    scopeHighlights: {
+    sections: [
+      {
+        heading: {
+          en: 'Eliminating Morning Attendance Delays',
+          ar: 'القضاء على تأخر الحضور الصباحي',
+        },
+        body: {
+          en: 'When workers rely on scattered public buses to reach industrial zones like Sulaibiya, Sabhan, or Shuaiba, crews arrive unevenly and site supervisors lose the first hour of every shift. Dedicated KMS crew transport picks up the entire team together so shifts start cleanly on time.',
+          ar: 'اعتماد العمال على المواصلات العامة للوصول إلى المناطق الصناعية كالصليبية وصبحان والشعيبة يؤدي لتأخر بداية الوردية. توفير حافلات نقل مخصصة من KMS يضمن وصول الفريق كاملاً في موعده.',
+        },
+      },
+      {
+        heading: {
+          en: 'One-Stop Management for Camp & Welfare Standards',
+          ar: 'إدارة موحدة لمعايير السكن والرعاية العمالية',
+        },
+        body: {
+          en: 'Well-rested workers in clean, air-conditioned accommodation consistently deliver stronger safety compliance and lower turnover—especially during Kuwait’s peak summer months.',
+          ar: 'السكن النظيف والمكيف يمنح العمال راحة واستقراراً ينعكس مباشرة على جودة الإنتاج والالتزام بالسلامة، خصوصاً خلال أشهر الصيف في الكويت.',
+        },
+      },
+    ],
+    keyTakeaways: {
       en: [
-        'Turnkey civil, MEP, and low-current security integration',
-        'Emergency generator plant and uninterrupted power systems',
-        'Completed on schedule with full ministry handover',
+        'Bundling daily staff transport with labor supply prevents staggered morning arrivals.',
+        'Ideal for multi-shift warehouses, factories, and remote oilfield or infrastructure sites.',
       ],
       ar: [
-        'تكامل كامل للأعمال المدنية والكهروميكانيكية والأمنية',
-        'محطة مولدات طوارئ وأنظمة طاقة غير منقطعة',
-        'تسليم نهائي ضمن الجدول الزمني المعتمد',
-      ],
-    },
-  },
-  {
-    id: 'sheikh-saad-sporting-halls',
-    title: {
-      en: 'Sheikh Saad Sporting Halls Complex',
-      ar: 'مجمع صالات الشيخ سعد الرياضية',
-    },
-    client: {
-      en: 'Public Authority for Youth & Sport',
-      ar: 'الهيئة العامة للشباب والرياضة',
-    },
-    location: { en: 'Sabah Al-Salem, Kuwait', ar: 'صباح السالم، الكويت' },
-    status: 'Completed',
-    sector: 'Public Works',
-    year: '2021',
-    workforceDeployed: '130 Personnel',
-    summary: {
-      en: 'Large-span steel truss indoor athletic halls, spectator seating tiers, specialized sports flooring, and high-capacity HVAC systems.',
-      ar: 'صالات رياضية مغلقة بهياكل فولاذية واسعة، مدرجات للجماهير، أرضيات رياضية معتمدة، وأنظمة تكييف عالية القدرة.',
-    },
-    scopeHighlights: {
-      en: [
-        'Long-span structural steel roofing and acoustic treatment',
-        'International-standard sports court flooring & lighting',
-        'Comprehensive MEP and fire-life-safety commissioning',
-      ],
-      ar: [
-        'أسقف فولاذية واسعة المدى ومعالجة صوتية متقدمة',
-        'أرضيات وإضاءة ملاعب وفق المعايير الدولية',
-        'فحص وتشغيل شامل لأنظمة الإطفاء والسلامة',
-      ],
-    },
-  },
-  {
-    id: 'sabhan-labor-city',
-    title: {
-      en: 'Sabhan Labor City – Design & Construction',
-      ar: 'مدينة العمال في صبحان – التصميم والإنشاء',
-    },
-    client: {
-      en: 'Ministry of Public Works (MPW)',
-      ar: 'وزارة الأشغال العامة',
-    },
-    location: { en: 'Sabhan Industrial Area', ar: 'منطقة صبحان الصناعية' },
-    status: 'Completed',
-    sector: 'Manpower',
-    year: '2020',
-    workforceDeployed: '210 Personnel',
-    summary: {
-      en: 'Purpose-built residential workforce accommodation complex with dining halls, clinics, utility networks, and site management infrastructure.',
-      ar: 'مجمع سكني متكامل للعمالة يضم قاعات طعام وعيادات وشبكات مرافق وبنية تحتية لإدارة الموقع.',
-    },
-    scopeHighlights: {
-      en: [
-        'High-capacity residential blocks meeting welfare regulations',
-        'Dedicated water, sewage, electrical, and fire safety utilities',
-        'Integrated camp operations and facility maintenance handover',
-      ],
-      ar: [
-        'مبانٍ سكنية عالية السعة مطابقة لمعايير الرعاية العمالية',
-        'شبكات مياه وصرف وكهرباء وإطفاء مستقلة',
-        'تسليم متكامل مع خطط التشغيل والصيانة',
-      ],
-    },
-  },
-  {
-    id: 'east-kuwait-workshops',
-    title: {
-      en: 'Renovation of Workshop Buildings (East Kuwait-I)',
-      ar: 'تأهيل وتجديد مباني الورش (شرق الكويت-1)',
-    },
-    client: {
-      en: 'Kuwait Oil Company (KOC)',
-      ar: 'شركة نفط الكويت (KOC)',
-    },
-    location: { en: 'East Kuwait Operations', ar: 'عمليات شرق الكويت' },
-    status: 'Completed',
-    sector: 'Oil & Gas',
-    year: '2020',
-    workforceDeployed: '65 Technicians',
-    summary: {
-      en: 'Structural upgrades, industrial epoxy flooring, overhead crane rail servicing, and electrical modernization for heavy maintenance workshops.',
-      ar: 'تحديثات إنشائية، أرضيات إيبوكسي صناعية، صيانة مسارات الرافعات العلوية، وتحديث الأنظمة الكهربائية للورش.',
-    },
-    scopeHighlights: {
-      en: [
-        'Phased execution keeping adjacent plant workshops active',
-        'Heavy-duty chemical-resistant industrial floor coatings',
-        'Upgraded LED high-bay lighting and ventilation systems',
-      ],
-      ar: [
-        'تنفيذ مرحلي مع استمرار عمل الورش المجاورة دون توقف',
-        'أرضيات صناعية مقاومة للمواد الكيميائية والأحمال الثقيلة',
-        'تحديث كامل لأنظمة الإضاءة والتهوية الصناعية',
-      ],
-    },
-  },
-  {
-    id: 'jahra-hospital-clinics',
-    title: {
-      en: 'External Clinics Building – Jahra Hospital',
-      ar: 'مبنى العيادات الخارجية – مستشفى الجهراء',
-    },
-    client: {
-      en: 'Ministry of Health (MOH)',
-      ar: 'وزارة الصحة',
-    },
-    location: { en: 'Al Jahra Governorate', ar: 'محافظة الجهراء' },
-    status: 'Completed',
-    sector: 'Public Works',
-    year: '2019',
-    workforceDeployed: '105 Personnel',
-    summary: {
-      en: 'Outpatient clinical wing expansion engineered for high daily patient volume with infection-control HVAC and turnkey clinical finishes.',
-      ar: 'توسعة جناح العيادات الخارجية المصممة لاستيعاب كثافة عالية من المراجعين مع أنظمة تكييف لمكافحة العدوى.',
-    },
-    scopeHighlights: {
-      en: [
-        'Healthcare-grade flooring, wall protection, and cabinetry',
-        'HEPA-filtered clinical ventilation and nurse-call integration',
-        'Constructed adjacent to live hospital operations with zero disruption',
-      ],
-      ar: [
-        'تشطيبات طبية متخصصة ومقاومة للبكتيريا',
-        'أنظمة تهوية طبية بمرشحات HEPA واستدعاء الممرضين',
-        'تنفيذ بجوار المستشفى القائم دون التأثير على الخدمة الطبية',
-      ],
-    },
-  },
-  {
-    id: 'mubarak-alkabeer-sports',
-    title: {
-      en: '6 Sports Halls – Mubarak Al-Kabeer Governorate',
-      ar: 'إنشاء 6 صالات رياضية – محافظة مبارك الكبير',
-    },
-    client: {
-      en: 'Ministry of Education (MOE)',
-      ar: 'وزارة التربية',
-    },
-    location: { en: 'Mubarak Al-Kabeer Governorate', ar: 'محافظة مبارك الكبير' },
-    status: 'Completed',
-    sector: 'Public Works',
-    year: '2019',
-    workforceDeployed: '90 Personnel',
-    summary: {
-      en: 'Multi-site simultaneous construction of six school gymnasiums with standardized steel framing, HVAC, and locker facilities.',
-      ar: 'تنفيذ متزامن لست صالات رياضية مدرسية بهياكل فولاذية موحدة وأنظمة تكييف ومرافق خدمية.',
-    },
-    scopeHighlights: {
-      en: [
-        'Parallel multi-site workforce coordination across six campuses',
-        'Impact-resistant athletic flooring and acoustic panels',
-        'Delivered ahead of the academic term opening',
-      ],
-      ar: [
-        'إدارة فرق عمل متوازية في ستة مواقع مدرسية',
-        'أرضيات رياضية ممتصة للصدمات وعوازل صوتية',
-        'تسليم المشاريع قبل بدء العام الدراسي',
-      ],
-    },
-  },
-  {
-    id: 'farwaniya-kindergartens',
-    title: {
-      en: '7 Kindergarten Buildings in Al Farwaniyah',
-      ar: 'إنشاء 7 مبانٍ لرياض الأطفال في الفروانية',
-    },
-    client: {
-      en: 'Ministry of Education (MOE)',
-      ar: 'وزارة التربية',
-    },
-    location: { en: 'Al Farwaniyah Governorate', ar: 'محافظة الفروانية' },
-    status: 'Completed',
-    sector: 'Public Works',
-    year: '2018',
-    workforceDeployed: '115 Personnel',
-    summary: {
-      en: 'Turnkey construction of seven early-education campuses with shaded outdoor play zones, child-safe interiors, and full MEP utilities.',
-      ar: 'بناء متكامل لسبعة مبانٍ لرياض الأطفال مع ساحات لعب مظللة وتشطيبات آمنة للأطفال وكافة المرافق.',
-    },
-    scopeHighlights: {
-      en: [
-        'Child-safe architectural details and shaded courtyards',
-        'Full plumbing, fire alarm, and cooling infrastructure',
-        'Consistent quality inspection sign-offs across all 7 sites',
-      ],
-      ar: [
-        'تفاصيل معمارية آمنة للأطفال وساحات مظللة',
-        'أنظمة صحية وإنذار حريق وتكييف متكاملة',
-        'اعتماد جودة موحد في جميع المواقع السبعة',
+        'دمج النقل اليومي مع عقد توريد العمالة يمنع تأخر بدء الورديات الصباحية.',
+        'حل مثالي للمستودعات ذات الورديات المتعددة والمصانع والمواقع البعيدة.',
       ],
     },
   },
 ];
 
-export const ISO_STANDARDS = [
+export const FAQ_ITEMS: FaqItem[] = [
   {
-    code: 'ISO 9001:2015',
-    title: { en: 'Quality Management System', ar: 'نظام إدارة الجودة' },
-    description: {
-      en: 'Documented trade vetting, QA/QC site inspection protocols, and client handover auditing.',
-      ar: 'فحص موثق للكوادر وبروتوكولات ضبط الجودة وتدقيق تسليم المشاريع.',
+    id: 'faq-speed',
+    question: {
+      en: 'How fast can Kuwait Manpower Supply deploy workers to our site?',
+      ar: 'ما مدى سرعة توفير وتعبئة العمالة إلى موقع العمل في الكويت؟',
+    },
+    answer: {
+      en: 'For standard general labor, warehouse loaders, commercial cleaners, and core construction trades already in Kuwait, mobilization typically takes 24 to 48 hours once headcount and site details are confirmed.',
+      ar: 'بالنسبة للعمالة المساعدة، عمال المستودعات، عمال النظافة، وتخصصات البناء الأساسية المتوفرة داخل الكويت، تتم التعبئة عادة خلال 24 إلى 48 ساعة بعد تأكيد العدد والموقع.',
     },
   },
   {
-    code: 'ISO 14001:2015',
-    title: { en: 'Environmental Management System', ar: 'نظام الإدارة البيئية' },
-    description: {
-      en: 'Responsible waste handling, dust control, and sustainable resource planning on Kuwait project sites.',
-      ar: 'إدارة مسؤولة للمخلفات وتقليل الأثر البيئي واستدامة الموارد في مواقع العمل.',
+    id: 'faq-compliance',
+    question: {
+      en: 'Does KMS handle visas, payroll, accommodation, and daily staff transport?',
+      ar: 'هل تتولى شركة KMS الإقامة والرواتب والسكن والنقل اليومي إلى الموقع؟',
+    },
+    answer: {
+      en: 'Yes. We manage full Article 18 Kuwait Labor Law residency compliance, monthly bank payroll transfers, worker housing, medical coverage, and optional daily bus or van transport to and from your site.',
+      ar: 'نعم، نتولى بالكامل شؤون الإقامة القانونية (مادة 18) وفق قانون العمل الكويتي، تحويل الرواتب الشهرية، السكن، التأمين الطبي، وخيار النقل اليومي من وإلى موقع العمل.',
     },
   },
   {
-    code: 'ISO 45001:2018',
-    title: { en: 'Occupational Health & Safety', ar: 'الصحة والسلامة المهنية' },
-    description: {
-      en: 'Mandatory site safety inductions, summer midday heat-stress compliance, PPE auditing, and zero-harm targets.',
-      ar: 'تدريب إلزامي للسلامة، الالتزام بساعات حظر العمل الصيفي، وفحص معدات الوقاية لتحقيق صفر إصابات.',
+    id: 'faq-contracts',
+    question: {
+      en: 'Can we hire workers for short-term projects or only annual contracts?',
+      ar: 'هل يمكن استئجار العمالة لفترة قصيرة أم بعقود سنوية فقط؟',
+    },
+    answer: {
+      en: 'Both options are available. We provide flexible short-term weekly or monthly supply for seasonal surges and renovations, as well as long-term annual supply contracts at preferred rates.',
+      ar: 'كلا الخيارين متاحان؛ نوفر عقوداً مرنة قصيرة الأجل (أسبوعية أو شهرية) لمواسم الذروة والمشاريع المؤقتة، بالإضافة إلى عقود سنوية بأسعار تفضيلية.',
     },
   },
-] as const;
+  {
+    id: 'faq-areas',
+    question: {
+      en: 'Which areas of Kuwait do you cover for labor deployment?',
+      ar: 'ما المناطق التي تغطونها لتوريد العمالة في الكويت؟',
+    },
+    answer: {
+      en: 'We deploy workers across all six Kuwait governorates including Kuwait City, Sharq, Shuwaikh Industrial, Sabhan, Sulaibiya, Hawally, Al Farwaniyah, Ahmadi, Shuaiba, Fahaheel, and Al Jahra.',
+      ar: 'نغطي جميع محافظات الكويت الست بما في ذلك مدينة الكويت، شرق، الشويخ الصناعية، صبحان، الصليبية، حولي، الفروانية، الأحمدي، الشعيبة، الفحيحيل، والجهراء.',
+    },
+  },
+  {
+    id: 'faq-replacement',
+    question: {
+      en: 'What if a supplied worker does not meet our site standards?',
+      ar: 'ماذا لو لم يتناسب أداء أحد العمال مع متطلبات الموقع؟',
+    },
+    answer: {
+      en: 'Every deployment is backed by a 24-to-48-hour rapid replacement guarantee. Notify our operations desk and we will arrange a vetted replacement promptly at no additional hiring fee.',
+      ar: 'جميع التوريدات مشمولة بضمان الاستبدال السريع خلال 24–48 ساعة؛ بمجرد إبلاغ مكتب العمليات نوفر بديلاً مؤهلاً بسرعة دون أي رسوم توظيف إضافية.',
+    },
+  },
+];
 
 export const UI_COPY: Record<
   Locale,
   {
     brand: string;
+    pageTitle: string;
     nav: {
-      capabilities: string;
-      leadership: string;
-      projects: string;
-      standards: string;
+      categories: string;
+      builder: string;
+      process: string;
+      blog: string;
       contact: string;
       cta: string;
     };
     hero: {
-      locationLine: string;
+      eyebrow: string;
       headline: string;
       description: string;
       primaryCta: string;
       secondaryCta: string;
-      stats: { value: string; label: string; context: string }[];
+      stats: { value: string; label: string }[];
     };
-    sectorsStrip: {
+    zonesStrip: {
       label: string;
-      entities: string[];
     };
-    capabilities: {
+    categories: {
       eyebrow: string;
       title: string;
       subtitle: string;
-      actionLabel: string;
+      requestBtn: string;
+    };
+    contracts: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+    };
+    process: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      steps: { number: string; title: string; body: string }[];
+      faqTitle: string;
     };
     leadership: {
       eyebrow: string;
@@ -655,50 +816,42 @@ export const UI_COPY: Record<
       bio: string;
       directCall: string;
       whatsappDirect: string;
-      commitments: { metric: string; label: string }[];
     };
-    projects: {
+    blog: {
       eyebrow: string;
       title: string;
       subtitle: string;
       searchPlaceholder: string;
-      filters: { key: string; label: string }[];
-      viewBrief: string;
+      allCategories: string;
+      categoryLabels: Record<BlogCategory, string>;
+      readArticle: string;
       emptyState: string;
       resetFilter: string;
-      statusLabels: Record<ProjectStatus, string>;
-      sectorLabels: Record<ProjectSector, string>;
-    };
-    standards: {
-      eyebrow: string;
-      title: string;
-      subtitle: string;
-      readinessTitle: string;
-      readinessItems: { heading: string; detail: string }[];
     };
     contact: {
       eyebrow: string;
       title: string;
       subtitle: string;
-      ceoOfficeTitle: string;
-      opsOfficeTitle: string;
-      opsAddress: string;
+      ceoOffice: string;
+      kuwaitDesk: string;
+      address: string;
       hours: string;
       formTitle: string;
-      firstName: string;
-      lastName: string;
-      email: string;
+      fullName: string;
+      company: string;
       phone: string;
-      service: string;
-      headcount: string;
-      details: string;
-      detailsPlaceholder: string;
+      email: string;
+      category: string;
+      workersCount: string;
+      duration: string;
+      notes: string;
+      notesPlaceholder: string;
       submit: string;
+      validationError: string;
       successTitle: string;
       successBody: string;
       sendWhatsapp: string;
       newRequest: string;
-      validationError: string;
     };
     footer: {
       summary: string;
@@ -710,277 +863,253 @@ export const UI_COPY: Record<
 > = {
   en: {
     brand: 'Kuwait Manpower Supply',
+    pageTitle: 'Kuwait Manpower Supply – Skilled & General Labor in Kuwait',
     nav: {
-      capabilities: 'Capabilities',
-      leadership: 'Leadership',
-      projects: 'Projects',
-      standards: 'Standards',
+      categories: 'Labor Supply',
+      builder: 'Crew Builder',
+      process: 'How It Works',
+      blog: 'Blog',
       contact: 'Contact',
-      cta: 'Request Workforce',
+      cta: 'Hire Labor',
     },
     hero: {
-      locationLine: 'Kuwait Operations · Skilled Workforce & Industrial Contracting',
-      headline: 'Certified workforce and civil execution for Kuwait’s critical projects.',
+      eyebrow: 'Kuwait Labor Supply · Skilled & General Workers',
+      headline: 'Reliable skilled and general labor supply across Kuwait.',
       description:
-        'Kuwait Manpower Supply (KMS) mobilizes vetted engineers, technical trades, civil construction teams, MEP specialists, and facility operations personnel for government ministries, oil & gas operators, and private developments.',
-      primaryCta: 'Request Workforce Quote',
-      secondaryCta: 'Download Company Profile',
+        'Kuwait Manpower Supply (KMS) deploys vetted construction trades, warehouse loaders, commercial cleaners, MEP technicians, and daily crew transport—with 100% Article 18 visa and payroll compliance.',
+      primaryCta: 'Build Your Crew & Quote',
+      secondaryCta: 'Download Profile Guide',
       stats: [
-        { value: '500+', label: 'Active Workforce Pool', context: 'Engineers, technicians & certified trades' },
-        { value: '50+', label: 'Delivered Projects', context: 'Oil & gas, civic, healthcare & schools' },
-        { value: '48 hrs', label: 'Mobilization Assessment', context: 'Rapid deployment across all 6 governorates' },
-        { value: '100%', label: 'Labor Law Compliance', context: 'Visa, payroll, housing & HSE governance' },
+        { value: '500+', label: 'Ready workers in Kuwait' },
+        { value: '24–48 hrs', label: 'Typical site dispatch' },
+        { value: '100%', label: 'Article 18 legal compliance' },
+        { value: 'All 6', label: 'Kuwait governorates covered' },
       ],
     },
-    sectorsStrip: {
-      label: 'Supporting projects aligned with Kuwait’s major public & energy authorities',
-      entities: [
-        'Kuwait Petroleum & K-Companies (KOC · KNPC · PIC · KIPIC)',
-        'Ministry of Public Works (MPW)',
-        'Public Authority for Housing Welfare (PAHW)',
-        'Ministry of Health & Ministry of Education',
-        'MEW & Commercial Developments',
-      ],
+    zonesStrip: {
+      label: 'Active daily deployment across Kuwait industrial & commercial zones',
     },
-    capabilities: {
-      eyebrow: 'Core Capabilities',
-      title: 'Manpower mobilization backed by turnkey engineering.',
+    categories: {
+      eyebrow: 'Labor Supply Categories',
+      title: 'Workers ready for immediate mobilization.',
       subtitle:
-        'Select any service line below to pre-configure your workforce requisition or project tender inquiry.',
-      actionLabel: 'Inquire for this service',
+        'Clear, specialized labor teams for construction, logistics, commercial cleaning, MEP, and industrial support.',
+      requestBtn: 'Request these workers',
+    },
+    contracts: {
+      eyebrow: 'Flexible Contract Options',
+      title: 'Hire by the week, month, or year.',
+      subtitle:
+        'Match your labor contract to your actual workload—without permanent recruitment or residency overhead.',
+    },
+    process: {
+      eyebrow: 'Simple Process & FAQ',
+      title: 'From headcount request to workers on site.',
+      subtitle:
+        'Three straightforward steps with clear compliance, attendance tracking, and rapid replacement coverage.',
+      steps: [
+        {
+          number: '01',
+          title: 'Build Your Crew & Share Site Details',
+          body: 'Select the trades, worker counts, Kuwait zone, and contract duration you need—online or by WhatsApp.',
+        },
+        {
+          number: '02',
+          title: 'Trade Vetting & Legal Clearance',
+          body: 'We assign verified personnel with active Kuwait Civil IDs, Article 18 residency, safety PPE, and transparent rates.',
+        },
+        {
+          number: '03',
+          title: 'On-Time Dispatch & Full Management',
+          body: 'Workers report on schedule while KMS handles bank payroll, housing, daily transport, and 24–48 hr replacements.',
+        },
+      ],
+      faqTitle: 'Frequently Asked Questions',
     },
     leadership: {
       eyebrow: 'Executive Leadership',
-      title: 'Direct executive accountability on every deployment.',
+      title: 'Direct accountability from the CEO’s office.',
       quote:
-        '“In Kuwait’s energy and infrastructure sectors, schedule reliability comes down to the caliber of people on site. At Kuwait Manpower Supply, we personally stand behind every engineer, technician, and trade crew we mobilize—delivering strict safety discipline, full statutory compliance, and measurable productivity from day one.”',
-      bio: 'As Chief Executive Officer of Kuwait Manpower Supply (KMS), Waqas Chauhdry leads client mobilization strategy, workforce governance, and multidisciplinary civil and industrial contracting operations across Kuwait.',
+        '“Businesses in Kuwait need labor supply that is straightforward, legal, and dependable. At Kuwait Manpower Supply, we personally stand behind every worker we place—ensuring on-time attendance, full compliance, and fast support whenever your project scales.”',
+      bio: 'Led by Chief Executive Officer Waqas Chauhdry, Kuwait Manpower Supply (KMS) serves contractors, warehouses, factories, offices, and hospitality venues across Kuwait.',
       directCall: 'Call CEO Office',
       whatsappDirect: 'WhatsApp CEO Office',
-      commitments: [
-        { metric: '100%', label: 'Kuwait Labor Law & Residency Compliance' },
-        { metric: 'Zero-Harm', label: 'Site HSE & Summer Heat-Stress Governance' },
-        { metric: 'Direct', label: 'Executive Escalation & Client Account Desk' },
-      ],
     },
-    projects: {
-      eyebrow: 'Project Track Record',
-      title: 'Deployments & landmarks across Kuwait.',
+    blog: {
+      eyebrow: 'Latest Articles & Hiring Guides',
+      title: 'Kuwait labor supply insights & compliance guides.',
       subtitle:
-        'Filter by delivery status or sector, or inspect individual project briefs for trade allocation and scope highlights.',
-      searchPlaceholder: 'Search project, client, or governorate...',
-      filters: [
-        { key: 'All', label: 'All Projects' },
-        { key: 'Ongoing', label: 'Ongoing' },
-        { key: 'Completed', label: 'Completed' },
-        { key: 'Oil & Gas', label: 'Oil & Gas' },
-        { key: 'Public Works', label: 'Public Works' },
-        { key: 'Manpower', label: 'Manpower' },
-      ],
-      viewBrief: 'Inspect brief',
-      emptyState: 'No projects match your current filter or search query.',
-      resetFilter: 'Reset filters',
-      statusLabels: { Ongoing: 'Ongoing', Completed: 'Completed' },
-      sectorLabels: {
-        'Oil & Gas': 'Oil & Gas',
-        'Public Works': 'Public Works',
-        Manpower: 'Manpower',
+        'Original employer guides on construction hiring, warehouse contracts, commercial cleaning, MEP vetting, and Kuwait Labor Law.',
+      searchPlaceholder: 'Search articles...',
+      allCategories: 'All Articles',
+      categoryLabels: {
+        'Hiring Guides': 'Hiring Guides',
+        'Labor Law': 'Labor Law',
+        Operations: 'Operations',
       },
-    },
-    standards: {
-      eyebrow: 'Compliance & QHSE Standards',
-      title: 'Structured for demanding tenders and active energy zones.',
-      subtitle:
-        'Every KMS deployment is governed by integrated quality, environmental, and occupational safety management frameworks.',
-      readinessTitle: 'Operational Readiness & Workforce Governance',
-      readinessItems: [
-        {
-          heading: 'Trade Testing & Credential Verification',
-          detail:
-            'Every engineer, welder, rigger, and MEP technician undergoes practical trade evaluation and document authentication prior to site arrival.',
-        },
-        {
-          heading: 'Oil & Gas HSE Preparedness',
-          detail:
-            'Personnel mobilized for K-Company and industrial zones carry current H2S awareness, PTW orientation, and full PPE compliance.',
-        },
-        {
-          heading: 'End-to-End Camp, Transport & Payroll',
-          detail:
-            'KMS manages residency sponsorship, compliant workforce accommodation, daily site transport, medical coverage, and timely bank payroll.',
-        },
-      ],
+      readArticle: 'Read article',
+      emptyState: 'No articles match your search or category filter.',
+      resetFilter: 'Show all articles',
     },
     contact: {
-      eyebrow: 'Workforce & Tender Desk',
-      title: 'Start a workforce requisition or project inquiry.',
+      eyebrow: 'Request Labor Supply',
+      title: 'Get a clean, straightforward labor quote.',
       subtitle:
-        'Share your required trades, headcount, or civil/MEP tender scope. Our operations desk responds within one business day.',
-      ceoOfficeTitle: 'Executive Office — Chief Executive Officer',
-      opsOfficeTitle: 'Kuwait Operations & Mobilization Desk',
-      opsAddress: 'Sharq & Fahaheel Industrial Operations, State of Kuwait',
+        'Send your worker count and site location below—or message our CEO operations desk directly on WhatsApp.',
+      ceoOffice: 'CEO Direct Office',
+      kuwaitDesk: 'Kuwait Operations Desk',
+      address: 'Kuwait City, Shuwaikh, Sabhan, Sulaibiya & Ahmadi Coverage',
       hours: 'Sun–Thu: 7:00 AM – 3:00 PM · Sat: 8:30 AM – 12:30 PM',
-      formTitle: 'Project & Manpower Requisition',
-      firstName: 'First Name',
-      lastName: 'Last Name',
-      email: 'Work Email',
+      formTitle: 'Worker Request Form',
+      fullName: 'Full Name',
+      company: 'Company Name',
       phone: 'Phone or WhatsApp',
-      service: 'Primary Service Needed',
-      headcount: 'Estimated Headcount / Scope',
-      details: 'Requirements & Timeline',
-      detailsPlaceholder:
-        'Describe required trades (e.g., 15 electricians, 2 HSE officers), project location in Kuwait, and target mobilization date...',
-      submit: 'Submit Requisition',
-      successTitle: 'Requisition logged with KMS Operations',
+      email: 'Work Email',
+      category: 'Primary Labor Category',
+      workersCount: 'Number of Workers',
+      duration: 'Contract Duration',
+      notes: 'Site Location & Trade Breakdown',
+      notesPlaceholder:
+        'Example: Need 12 warehouse loaders and 2 forklift operators in Sabhan starting Monday...',
+      submit: 'Request Quote',
+      validationError: 'Please enter your name, company, valid email, phone number, and worker details.',
+      successTitle: 'Worker request received',
       successBody:
-        'Thank you. Our mobilization team has recorded your inquiry and will follow up promptly. For urgent same-day dispatch, continue directly via WhatsApp.',
-      sendWhatsapp: 'Send Summary via WhatsApp',
-      newRequest: 'Submit another inquiry',
-      validationError: 'Please complete all required fields with a valid email and phone number.',
+        'Thank you. Our mobilization team has logged your request. For fastest dispatch, send the summary directly to our WhatsApp desk below.',
+      sendWhatsapp: 'Send Request on WhatsApp',
+      newRequest: 'Submit another request',
     },
     footer: {
       summary:
-        'Kuwait Manpower Supply (KMS) delivers certified workforce mobilization, civil construction, oil & gas support, MEP, and facility management across the State of Kuwait.',
+        'Kuwait Manpower Supply (KMS) provides compliant skilled and general labor for construction, warehouses, commercial cleaning, MEP, and industrial operations in Kuwait.',
       rights: 'Kuwait Manpower Supply (KMS). All rights reserved.',
-      downloadProfile: 'Company Profile Dossier',
+      downloadProfile: 'Company Profile Guide',
     },
     whatsappFloat: 'WhatsApp +965 4102 8255',
   },
   ar: {
     brand: 'شركة الكويت لتوريد الأيدي العاملة',
+    pageTitle: 'شركة الكويت لتوريد الأيدي العاملة – عمالة ماهرة وعامة في الكويت',
     nav: {
-      capabilities: 'خدماتنا',
-      leadership: 'الإدارة التنفيذية',
-      projects: 'المشاريع',
-      standards: 'الجودة والسلامة',
+      categories: 'فئات العمالة',
+      builder: 'تجهيز الطاقم',
+      process: 'آلية العمل',
+      blog: 'المدونة',
       contact: 'اتصل بنا',
-      cta: 'طلب عمالة',
+      cta: 'اطلب عمالة',
     },
     hero: {
-      locationLine: 'عمليات الكويت · توريد الكوادر الماهرة والمقاولات الصناعية',
-      headline: 'كوادر فنية معتمدة وتنفيذ مدني متكامل لمشاريع الكويت الكبرى.',
+      eyebrow: 'توريد العمالة في الكويت · عمالة ماهرة وعامة',
+      headline: 'توريد موثوق للعمالة الماهرة والعامة في جميع أنحاء الكويت.',
       description:
-        'توفر شركة الكويت لتوريد الأيدي العاملة (KMS) المهندسين والفنيين المعتمدين وفرق الإنشاءات المدنية والأعمال الكهروميكانيكية وإدارة المرافق للوزارات وقطاع النفط والغاز والمشاريع الخاصة.',
-      primaryCta: 'طلب توريد عمالة / عرض سعر',
-      secondaryCta: 'تحميل ملف الشركة',
+        'توفر شركة الكويت لتوريد الأيدي العاملة (KMS) عمالة البناء، عمال المستودعات، عمالة النظافة التجارية، فنيي الكهرباء والتكييف، والنقل اليومي بامتثال كامل لإقامة المادة 18 والرواتب.',
+      primaryCta: 'جهّز طاقمك واطلب عرضاً',
+      secondaryCta: 'تحميل ملف الشركة والخدمات',
       stats: [
-        { value: '500+', label: 'كوادر جاهزة للتعبئة', context: 'مهندسون وفنيون وحرفيون معتمدون' },
-        { value: '50+', label: 'مشروعاً منجزاً', context: 'النفط والغاز، المرافق الصحية، والمباني الحكومية' },
-        { value: '48 ساعة', label: 'تقييم التعبئة السريعة', context: 'انتشار سريع في جميع محافظات الكويت الست' },
-        { value: '100%', label: 'امتثال قانوني كامل', context: 'الإقامة والرواتب والسكن ومعايير السلامة' },
+        { value: '500+', label: 'عامل جاهز داخل الكويت' },
+        { value: '24–48 ساعة', label: 'سرعة التوجيه للموقع' },
+        { value: '100%', label: 'إقامة مادة 18 ورواتب نظامية' },
+        { value: '6 محافظات', label: 'تغطية شاملة لدولة الكويت' },
       ],
     },
-    sectorsStrip: {
-      label: 'ندعم المشاريع وفق معايير أبرز الجهات الحكومية والنفطية في دولة الكويت',
-      entities: [
-        'قطاع النفط والغاز والشركات التابعة (KOC · KNPC · PIC · KIPIC)',
-        'وزارة الأشغال العامة (MPW)',
-        'المؤسسة العامة للرعاية السكنية (PAHW)',
-        'وزارة الصحة ووزارة التربية',
-        'وزارة الكهرباء والماء والمشاريع التجارية',
-      ],
+    zonesStrip: {
+      label: 'انتشار وتوريد يومي نشط في كافة المناطق الصناعية والتجارية بالكويت',
     },
-    capabilities: {
-      eyebrow: 'القدرات الأساسية',
-      title: 'توريد الأيدي العاملة مدعوماً بالتنفيذ الهندسي المتكامل.',
+    categories: {
+      eyebrow: 'فئات توريد العمالة',
+      title: 'عمالة جاهزة للمباشرة الفورية في موقعك.',
       subtitle:
-        'اختر أي خدمة أدناه لتجهيز طلب توريد العمالة أو استفسار المناقصة مباشرة.',
-      actionLabel: 'استفسر عن هذه الخدمة',
+        'فرق عمالة متخصصة وواضحة للبناء والمستودعات والنظافة التجارية والأعمال الفنية والنقل اليومي.',
+      requestBtn: 'اطلب هذه الفئة',
+    },
+    contracts: {
+      eyebrow: 'خيارات تعاقد مرنة',
+      title: 'استعن بالعمالة أسبوعياً أو شهرياً أو سنوياً.',
+      subtitle:
+        'اختر مدة العقد المناسبة لحجم عملك دون أعباء التوظيف الدائم أو الإقامات.',
+    },
+    process: {
+      eyebrow: 'خطوات بسيطة وأسئلة شائعة',
+      title: 'من طلب الأعداد حتى مباشرة العمال في الموقع.',
+      subtitle:
+        'ثلاث خطوات واضحة مع امتثال قانوني كامل وكشوف حضور وضمان استبدال سريع.',
+      steps: [
+        {
+          number: '01',
+          title: 'جهّز الطاقم وحدد الموقع',
+          body: 'اختر التخصصات والأعداد والمنطقة في الكويت ومدة العقد عبر الأداة التفاعلية أو الواتساب.',
+        },
+        {
+          number: '02',
+          title: 'الفحص والجاهزية القانونية',
+          body: 'نرشح عمالة مفحوصة ببطاقات مدنية سارية وإقامات نظامية (مادة 18) ومعدات سلامة وأسعار واضحة.',
+        },
+        {
+          number: '03',
+          title: 'المباشرة والإدارة الكاملة',
+          body: 'يباشر العمال في الموعد بينما تتولى KMS الرواتب والسكن والنقل اليومي وضمان الاستبدال خلال 24–48 ساعة.',
+        },
+      ],
+      faqTitle: 'الأسئلة الشائعة حول توريد العمالة',
     },
     leadership: {
       eyebrow: 'الإدارة التنفيذية',
-      title: 'التزام تنفيذي مباشر في كل مشروع وتعبئة عمالية.',
+      title: 'التزام مباشر من مكتب الرئيس التنفيذي.',
       quote:
-        '«في قطاعي الطاقة والبنية التحتية بالكويت، يرتبط الالتزام بالجدول الزمني مباشرة بكفاءة الأفراد في الموقع. في شركة الكويت لتوريد الأيدي العاملة، نلتزم شخصياً بجودة كل مهندس وفني نوفره وفق أعلى معايير السلامة والامتثال القانوني والإنتاجية من اليوم الأول.»',
-      bio: 'بصفته الرئيس التنفيذي لشركة الكويت لتوريد الأيدي العاملة (KMS)، يقود وقاص شودري استراتيجية تعبئة الكوادر وحوكمة القوى العاملة وعمليات المقاولات المدنية والصناعية في دولة الكويت.',
-      directCall: 'اتصال مباشر بمكتب الرئيس التنفيذي',
+        '«تحتاج الشركات في الكويت إلى خدمة توريد عمالة واضحة، قانونية، وموثوقة. في شركة الكويت لتوريد الأيدي العاملة نلتزم شخصياً بجودة كل عامل نوفره، من انتظام الحضور والامتثال الكامل حتى سرعة الاستجابة عند توسع مشروعك.»',
+      bio: 'بقيادة الرئيس التنفيذي وقاص شودري، تخدم شركة الكويت لتوريد الأيدي العاملة (KMS) شركات المقاولات والمستودعات والمصانع والمكاتب والفنادق في جميع محافظات الكويت.',
+      directCall: 'اتصال بمكتب الرئيس التنفيذي',
       whatsappDirect: 'واتساب مكتب الرئيس التنفيذي',
-      commitments: [
-        { metric: '100%', label: 'امتثال كامل لقانون العمل الكويتي والإقامات' },
-        { metric: 'صفر إصابات', label: 'حوكمة السلامة المهنية ومعايير العمل الصيفي' },
-        { metric: 'مباشر', label: 'تواصل تنفيذي مباشر ومتابعة مستمرة للعملاء' },
-      ],
     },
-    projects: {
-      eyebrow: 'سجل المشاريع',
-      title: 'مشاريع وتوريدات رائدة في أنحاء الكويت.',
+    blog: {
+      eyebrow: 'المدونة والمقالات الإرشادية',
+      title: 'مقالات وأدلة حول توريد العمالة في الكويت.',
       subtitle:
-        'قم بالتصفية حسب الحالة أو القطاع، أو افتح تفاصيل أي مشروع للاطلاع على نطاق العمل وحجم الكوادر.',
-      searchPlaceholder: 'ابحث باسم المشروع أو الجهة أو المحافظة...',
-      filters: [
-        { key: 'All', label: 'جميع المشاريع' },
-        { key: 'Ongoing', label: 'قيد التنفيذ' },
-        { key: 'Completed', label: 'منجز' },
-        { key: 'Oil & Gas', label: 'النفط والغاز' },
-        { key: 'Public Works', label: 'الأشغال العامة' },
-        { key: 'Manpower', label: 'توريد العمالة' },
-      ],
-      viewBrief: 'عرض التفاصيل',
-      emptyState: 'لا توجد مشاريع مطابقة لخيارات البحث أو التصفية الحالية.',
-      resetFilter: 'إعادة تعيين الفلاتر',
-      statusLabels: { Ongoing: 'قيد التنفيذ', Completed: 'منجز' },
-      sectorLabels: {
-        'Oil & Gas': 'النفط والغاز',
-        'Public Works': 'الأشغال العامة',
-        Manpower: 'توريد العمالة',
+        'أدلة عملية حول استئجار عمالة البناء وعقود المستودعات والنظافة التجارية وفحص الفنيين وقانون العمل الكويتي.',
+      searchPlaceholder: 'ابحث في المقالات...',
+      allCategories: 'جميع المقالات',
+      categoryLabels: {
+        'Hiring Guides': 'أدلة التوظيف',
+        'Labor Law': 'قانون العمل',
+        Operations: 'العمليات',
       },
-    },
-    standards: {
-      eyebrow: 'معايير الجودة والسلامة (QHSE)',
-      title: 'جاهزية كاملة لأصعب المناقصات ومواقع الطاقة النشطة.',
-      subtitle:
-        'تخضع جميع عمليات التعبئة والتنفيذ في KMS لأنظمة متكاملة لإدارة الجودة والبيئة والصحة والسلامة المهنية.',
-      readinessTitle: 'الجاهزية التشغيلية وحوكمة القوى العاملة',
-      readinessItems: [
-        {
-          heading: 'الاختبار الفني والتحقق من المؤهلات',
-          detail:
-            'يخضع كل مهندس ولحام وفني كهرباء وميكانيكا لتقييم عملي وتدقيق للشهادات قبل المباشرة في الموقع.',
-        },
-        {
-          heading: 'جاهزية السلامة لقطاع النفط والغاز',
-          detail:
-            'الكوادر المعبأة لمناطق الشركات النفطية حاصلة على تدريبات H2S وتصاريح العمل ومعدات الوقاية الكاملة.',
-        },
-        {
-          heading: 'السكن والنقل وإدارة الرواتب بالكامل',
-          detail:
-            'تتولى الشركة كفالة الإقامة، السكن المطابق للمعايير، النقل اليومي للمواقع، التأمين الصحي، وتحويل الرواتب بانتظام.',
-        },
-      ],
+      readArticle: 'اقرأ المقال',
+      emptyState: 'لا توجد مقالات مطابقة للبحث أو التصنيف المحدد.',
+      resetFilter: 'عرض جميع المقالات',
     },
     contact: {
-      eyebrow: 'مكتب طلبات العمالة والمناقصات',
-      title: 'ابدأ طلب توريد عمالة أو استفسار مشروع.',
+      eyebrow: 'طلب توريد عمالة',
+      title: 'احصل على عرض سعر واضح وسريع.',
       subtitle:
-        'شاركنا التخصصات المطلوبة وعدد الكوادر أو نطاق العمل، وسيقوم فريق العمليات بالتواصل معكم خلال يوم عمل واحد.',
-      ceoOfficeTitle: 'المكتب التنفيذي — الرئيس التنفيذي',
-      opsOfficeTitle: 'مكتب العمليات والتعبئة — الكويت',
-      opsAddress: 'عمليات شرق والفحيحيل الصناعية، دولة الكويت',
+        'أرسل عدد العمال وموقع المشروع أدناه أو تواصل مباشرة عبر الواتساب مع مكتب العمليات.',
+      ceoOffice: 'مكتب الرئيس التنفيذي المباشر',
+      kuwaitDesk: 'مكتب العمليات – الكويت',
+      address: 'تغطية مدينة الكويت، الشويخ، صبحان، الصليبية، والأحمدي',
       hours: 'الأحد – الخميس: 7:00 ص – 3:00 م · السبت: 8:30 ص – 12:30 م',
-      formTitle: 'نموذج طلب العمالة والمشاريع',
-      firstName: 'الاسم الأول',
-      lastName: 'اسم العائلة',
-      email: 'البريد الإلكتروني للعمل',
+      formTitle: 'نموذج طلب العمالة',
+      fullName: 'الاسم الكامل',
+      company: 'اسم الشركة',
       phone: 'رقم الهاتف أو الواتساب',
-      service: 'الخدمة المطلوبة',
-      headcount: 'العدد التقديري للكوادر / حجم المشروع',
-      details: 'تفاصيل المتطلبات والجدول الزمني',
-      detailsPlaceholder:
-        'اذكر التخصصات المطلوبة (مثال: 15 فني كهرباء، 2 ضابط سلامة)، موقع المشروع في الكويت، وتاريخ المباشرة المتوقع...',
-      submit: 'إرسال الطلب',
-      successTitle: 'تم تسجيل طلبكم لدى عمليات KMS',
+      email: 'البريد الإلكتروني',
+      category: 'فئة العمالة الأساسية',
+      workersCount: 'عدد العمال المطلوب',
+      duration: 'مدة العقد',
+      notes: 'موقع العمل وتفاصيل التخصصات',
+      notesPlaceholder:
+        'مثال: نحتاج 12 عامل مستودع و2 مشغل رافعة شوكية في صبحان بدءاً من يوم الاثنين...',
+      submit: 'طلب عرض سعر',
+      validationError: 'يرجى إدخال الاسم والشركة والبريد الإلكتروني ورقم الهاتف وتفاصيل العمالة.',
+      successTitle: 'تم استلام طلب العمالة',
       successBody:
-        'شكراً لتواصلكم. تم استلام طلبكم وسيقوم فريق التعبئة بالرد سريعاً. للطلبات العاجلة يمكنكم المتابعة مباشرة عبر الواتساب.',
-      sendWhatsapp: 'إرسال الملخص عبر واتساب',
-      newRequest: 'إرسال طلب آخر',
-      validationError: 'يرجى تعبئة جميع الحقول المطلوبة ببريد إلكتروني ورقم هاتف صحيحين.',
+        'شكراً لتواصلك. تم تسجيل طلبك لدى فريق التعبئة، ويمكنك إرسال الملخص فوراً عبر الواتساب للتوجيه السريع.',
+      sendWhatsapp: 'إرسال الطلب عبر واتساب',
+      newRequest: 'إرسال طلب جديد',
     },
     footer: {
       summary:
-        'تقدم شركة الكويت لتوريد الأيدي العاملة (KMS) خدمات توريد الكوادر المعتمدة والمقاولات المدنية ودعم النفط والغاز والأعمال الكهروميكانيكية وإدارة المرافق في دولة الكويت.',
+        'توفر شركة الكويت لتوريد الأيدي العاملة (KMS) عمالة ماهرة وعامة مرخصة للبناء والمستودعات والنظافة التجارية والأعمال الفنية في دولة الكويت.',
       rights: 'شركة الكويت لتوريد الأيدي العاملة (KMS). جميع الحقوق محفوظة.',
-      downloadProfile: 'ملف الشركة والقدرات',
+      downloadProfile: 'ملف الشركة والخدمات',
     },
     whatsappFloat: 'واتساب ‎+965 4102 8255',
   },
@@ -994,51 +1123,35 @@ export function generateCompanyProfileText(requester: {
   const year = new Date().getFullYear();
   return [
     '====================================================================',
-    'KUWAIT MANPOWER SUPPLY (KMS) — CORPORATE CAPABILITY PROFILE',
+    'KUWAIT MANPOWER SUPPLY (KMS) — LABOR SUPPLY CAPABILITY GUIDE',
     '====================================================================',
     `Prepared for: ${requester.name} (${requester.company})`,
     `Email: ${requester.email}`,
-    `Generated: ${new Date().toISOString().slice(0, 10)}`,
+    `Date: ${new Date().toISOString().slice(0, 10)}`,
     '',
-    '1. EXECUTIVE LEADERSHIP',
+    'EXECUTIVE CONTACT',
     '--------------------------------------------------------------------',
-    'Chief Executive Officer (CEO): Waqas Chauhdry',
-    'Direct Phone / WhatsApp:       +965 4102 8255',
-    'Executive Email:               ceo@kuwaitmanpowersupply.com',
-    'Operations Email:              info@kuwaitmanpowersupply.com',
-    'Operations Coverage:           Sharq & Fahaheel, State of Kuwait',
+    'CEO:                Waqas Chauhdry',
+    'Direct / WhatsApp:  +965 4102 8255',
+    'CEO Email:          ceo@kuwaitmanpowersupply.com',
+    'Operations Email:   info@kuwaitmanpowersupply.com',
+    'Service Coverage:   All 6 Governorates of Kuwait',
     '',
-    '2. CORE SERVICE LINES',
+    'LABOR SUPPLY CATEGORIES',
     '--------------------------------------------------------------------',
-    '01. Skilled & Technical Manpower Supply (Engineers, QA/QC, HSE, 6G Welders, MEP Trades, Admin)',
-    '02. Civil Construction & Infrastructure (Ministries, Healthcare, Roads, Drainage, Commercial)',
-    '03. Oil & Gas and Industrial Support (Substations, Workshops, Shutdown & Plant Maintenance)',
-    '04. Mechanical, Electrical & Plumbing (MEP) Engineering & Commissioning',
-    '05. Facility Management & Premises Operations (24/7 Preventive & Corrective Maintenance)',
-    '06. Scaffolding & Site Equipment Logistics (Certified Industrial Scaffolding & Heavy Machinery)',
+    '01. Construction & Civil Labor (Masons, Carpenters, Steel Fixers, Plasterers, Helpers)',
+    '02. Warehouse, Logistics & Factory Staff (Loaders, Pickers, Packers, Forklift Operators)',
+    '03. Commercial, Residential & Industrial Cleaning (Offices, Hotels, Clinics, Factories)',
+    '04. MEP & Technical Trades (Electricians, HVAC Technicians, Plumbers, 6G Welders)',
+    '05. Staff Transport & Industrial Support (Daily Bus/Van Transport, Helpers, Scaffolders)',
     '',
-    '3. INTEGRATED QHSE MANAGEMENT STANDARDS',
+    'EMPLOYER GUARANTEES',
     '--------------------------------------------------------------------',
-    '- ISO 9001:2015  — Quality Management System',
-    '- ISO 14001:2015 — Environmental Management System',
-    '- ISO 45001:2018 — Occupational Health & Safety Management System',
-    '- 100% Kuwait Labor Law, Residency, Payroll & Summer Heat-Stress Compliance',
+    '- 24 to 48 hour typical dispatch for standard trades in Kuwait',
+    '- 100% Kuwait Labor Law compliance (Article 18 residency & bank payroll)',
+    '- Worker housing, medical insurance, and optional daily site transport',
+    '- 24–48 hr rapid replacement guarantee at zero extra hiring fee',
     '',
-    '4. REPRESENTATIVE PROJECT & DEPLOYMENT TRACK RECORD',
-    '--------------------------------------------------------------------',
-    '- Medical Center in South Khaitan (PAHW) — Ongoing',
-    '- Maintenance Services for Company Premises – Part II (KOC) — Ongoing',
-    '- Technical, Administrative & Financial Manpower Supply (PIC) — Completed',
-    '- Hawally Courts Complex – Construction & Furnishing (MPW) — Completed',
-    '- Civil Works for Control Centre & Substation Buildings (KOC) — Completed',
-    '- Al Farwaniyah Police Headquarters (MPW) — Completed',
-    '- Sheikh Saad Sporting Halls Complex (Public Authority for Youth & Sport) — Completed',
-    '- Sabhan Labor City – Design & Construction (MPW) — Completed',
-    '- External Clinics Building – Jahra Hospital (MOH) — Completed',
-    '- Renovation of Workshop Buildings – East Kuwait-I (KOC) — Completed',
-    '- 6 Sports Halls – Mubarak Al-Kabeer Governorate (MOE) — Completed',
-    '- 7 Kindergarten Buildings in Al Farwaniyah (MOE) — Completed',
-    '',
-    `© ${year} Kuwait Manpower Supply (KMS). For rapid mobilization call +965 4102 8255.`,
+    `© ${year} Kuwait Manpower Supply (KMS). Call or WhatsApp +965 4102 8255.`,
   ].join('\n');
 }
