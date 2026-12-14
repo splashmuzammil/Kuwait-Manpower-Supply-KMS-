@@ -1,0 +1,6 @@
+{
+  "name": "Kuwait Manpower Supply (KMS)",
+  "description": "Corporate workforce mobilization, civil construction, oil & gas support, MEP, and facility management platform for Kuwait Manpower Supply (KMS), led by CEO Waqas Chauhdry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
