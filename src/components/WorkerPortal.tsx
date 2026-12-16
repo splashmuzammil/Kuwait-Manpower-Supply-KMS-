@@ -179,13 +179,13 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
     <>
       {/* Open Manpower Roles & Visa Openings */}
       <section id="open-roles" className="py-20 lg:py-24">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
-              <p className="text-sm font-semibold text-[#8F6812]">
+              <p className="text-sm font-semibold text-[#A17A1A]">
                 {isAr ? 'الوظائف المتاحة والتأشيرات النشطة' : 'Open Trades & Kuwait Visa Roles'}
               </p>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0B172A] text-balance sm:text-4xl">
+              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0A2540] text-balance sm:text-4xl">
                 {isAr
                   ? 'اختر تخصصك وتقدّم للعمل في الكويت.'
                   : 'Apply directly for active Kuwait manpower roles.'}
@@ -208,7 +208,7 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                 onChange={(e) => setRoleSearch(e.target.value)}
                 placeholder={isAr ? 'ابحث عن مهنة أو منطقة...' : 'Search trade or area...'}
                 aria-label={isAr ? 'ابحث عن مهنة أو منطقة' : 'Search trade or area'}
-                className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15 rtl:pr-10 rtl:pl-4"
+                className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0A2540] focus:outline-none focus:ring-2 focus:ring-[#0A2540]/15 rtl:pr-10 rtl:pl-4"
               />
             </div>
           </div>
@@ -228,8 +228,8 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                 onClick={() => setRoleGroup(group)}
                 className={`rounded-md px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   roleGroup === group
-                    ? 'bg-white text-[#0B172A] shadow-sm'
-                    : 'text-slate-600 hover:text-[#0B172A]'
+                    ? 'bg-white text-[#0A2540] shadow-sm'
+                    : 'text-slate-600 hover:text-[#0A2540]'
                 }`}
               >
                 {GROUP_LABELS[group][locale]}
@@ -238,7 +238,7 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
           </div>
 
           {filteredRoles.length === 0 ? (
-            <div className="mt-8 rounded-xl border border-slate-200 bg-white p-10 text-center">
+            <div className="mt-8 rounded-2xl border border-slate-200 bg-white shadow-sm p-10 text-center">
               <p className="text-sm text-slate-600">
                 {isAr
                   ? 'لا توجد وظائف مطابقة لبحثك. يمكنك التقديم مباشرة عبر النموذج أدناه.'
@@ -250,7 +250,7 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                   setRoleGroup('All');
                   setRoleSearch('');
                 }}
-                className="mt-4 rounded-lg bg-[#0B172A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#142540]"
+                className="mt-4 rounded-lg bg-[#0A2540] px-4 py-2 text-xs font-semibold text-white hover:bg-[#133860]"
               >
                 {isAr ? 'عرض جميع الوظائف' : 'Show all openings'}
               </button>
@@ -260,18 +260,18 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
               {filteredRoles.map((role) => (
                 <article
                   key={role.id}
-                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-slate-300"
+                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white shadow-sm p-6 transition-colors hover:border-slate-300"
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                      <span className="font-semibold text-[#8F6812]">
+                      <span className="font-semibold text-[#A17A1A]">
                         {VISA_TRACK_LABELS[role.visaTrack][locale]}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span>{role.location[locale]}</span>
                     </div>
 
-                    <h3 className="mt-2 font-display text-xl font-bold text-[#0B172A]">
+                    <h3 className="mt-2 font-display text-xl font-bold text-[#0A2540]">
                       {role.title[locale]}
                     </h3>
 
@@ -284,7 +284,7 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                       {role.requirements[locale].map((req, idx) => (
                         <li key={idx} className="flex items-start gap-2 text-sm text-slate-700">
                           <Check
-                            className="mt-0.5 h-4 w-4 shrink-0 text-[#8F6812]"
+                            className="mt-0.5 h-4 w-4 shrink-0 text-[#A17A1A]"
                             aria-hidden="true"
                           />
                           <span>{req}</span>
@@ -297,7 +297,7 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                     <button
                       type="button"
                       onClick={() => applyForRole(role.title.en)}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0B172A] transition-colors hover:text-[#8F6812] whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0A2540] transition-colors hover:text-[#A17A1A] whitespace-nowrap"
                     >
                       {isAr ? 'التقديم على هذه الوظيفة' : 'Apply for this role'}
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -312,12 +312,12 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
 
       {/* Visa Process & Interactive Document Readiness Checklist */}
       <section id="visa-process" className="border-y border-slate-200 bg-white py-20 lg:py-24">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold text-[#8F6812]">
+            <p className="text-sm font-semibold text-[#A17A1A]">
               {isAr ? 'إجراءات التأشيرة والانضمام' : 'Kuwait Visa & Onboarding Process'}
             </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0B172A] text-balance sm:text-4xl">
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0A2540] text-balance sm:text-4xl">
               {isAr
                 ? 'خطوات واضحة للعمل القانوني في الكويت (مادة 18).'
                 : 'Clear steps from application to Kuwait placement.'}
@@ -327,10 +327,10 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
           <ol className="mt-12 grid grid-cols-1 gap-8 border-b border-slate-200 pb-16 sm:grid-cols-2 lg:grid-cols-4">
             {VISA_STEPS.map((step) => (
               <li key={step.number} className="space-y-2">
-                <span className="font-mono text-sm font-semibold text-[#8F6812] tabular-nums">
+                <span className="font-mono text-sm font-semibold text-[#A17A1A] tabular-nums">
                   {step.number}.
                 </span>
-                <h3 className="font-display text-base font-bold text-[#0B172A]">
+                <h3 className="font-display text-base font-bold text-[#0A2540]">
                   {step.title[locale]}
                 </h3>
                 <p className="text-sm leading-relaxed text-slate-600">{step.body[locale]}</p>
@@ -342,10 +342,10 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
           <div id="requirements" className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-6 sm:p-8 lg:col-span-7">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-display text-xl font-bold text-[#0B172A]">
+                <h3 className="font-display text-xl font-bold text-[#0A2540]">
                   {isAr ? 'فحص جاهزية مستندات التأشيرة' : 'Visa & Transfer Document Checklist'}
                 </h3>
-                <span className="font-mono text-xs font-semibold text-[#8F6812] tabular-nums">
+                <span className="font-mono text-xs font-semibold text-[#A17A1A] tabular-nums">
                   {readinessSummary.count}/{DOCUMENT_CHECKLIST.length}{' '}
                   {isAr ? 'مكتمل' : 'checked'}
                 </span>
@@ -366,21 +366,21 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                       type="checkbox"
                       checked={Boolean(checkedDocs[doc.id])}
                       onChange={() => toggleDoc(doc.id)}
-                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-[#0B172A]"
+                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-[#0A2540]"
                     />
                     <span>{doc.label[locale]}</span>
                   </label>
                 ))}
               </div>
 
-              <div className="mt-5 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-[#0B172A]">
+              <div className="mt-5 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-[#0A2540]">
                 {readinessSummary.status}
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-xl bg-[#0B172A] p-6 text-white sm:p-8 lg:col-span-5">
+            <div className="flex flex-col justify-between rounded-2xl bg-gradient-to-br from-[#0A2540] via-[#0F3559] to-[#071A2E] shadow-xl p-6 text-white sm:p-8 lg:col-span-5">
               <div>
-                <div className="flex items-center gap-2 text-sm font-semibold text-[#E2B649]">
+                <div className="flex items-center gap-2 text-sm font-semibold text-[#FBBF24]">
                   <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                   <span>
                     {isAr ? 'ضمان التوظيف الرسمي ورعاية العمال' : 'Official Recruitment & Welfare'}
@@ -393,7 +393,7 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                 </h3>
                 <ul className="mt-5 space-y-3 text-sm text-slate-200">
                   <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#E2B649]" />
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#FBBF24]" />
                     <span>
                       {isAr
                         ? 'رواتب شهرية منتظمة عبر التحويل البنكي وفق قانون العمل الكويتي'
@@ -401,7 +401,7 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#E2B649]" />
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#FBBF24]" />
                     <span>
                       {isAr
                         ? 'سكن عمال مكيف ونقل يومي من وإلى موقع العمل'
@@ -409,7 +409,7 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#E2B649]" />
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#FBBF24]" />
                     <span>
                       {isAr
                         ? 'الالتزام الكامل بقرار حظر العمل الصيفي وتوفير معدات السلامة'
@@ -417,11 +417,11 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#E2B649]" />
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#FBBF24]" />
                     <span>
                       {isAr
-                        ? 'التواصل الرسمي فقط عبر رقمنا المعتمد: ‎+965 4102 8255'
-                        : 'Verify all offers directly through our official line: +965 4102 8255'}
+                        ? 'أرقام التواصل الرسمية فقط: الكويت ‎+965 4102 8255 · باكستان (يزمان، بهاولبور) ‎+92 321 7573714'
+                        : 'Verify all offers only via official lines: Kuwait +965 4102 8255 · Pakistan (Yazman, Bahawalpur) +92 321 7573714'}
                     </span>
                   </li>
                 </ul>
@@ -430,7 +430,7 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
               <div className="mt-8 border-t border-white/15 pt-5">
                 <a
                   href="#apply"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#E2B649] px-5 py-3 text-sm font-bold text-[#06101F] transition-colors hover:bg-[#ecc565] whitespace-nowrap"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#FBBF24] px-5 py-3 text-sm font-bold text-[#071A2E] transition-colors hover:bg-[#FCD34D] whitespace-nowrap"
                 >
                   {isAr ? 'ابدأ التقديم الآن' : 'Proceed to Application Form'}
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -443,14 +443,14 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
 
       {/* Worker & Visa Application Form */}
       <section id="apply" className="py-20 lg:py-24">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-5">
               <div>
-                <p className="text-sm font-semibold text-[#8F6812]">
+                <p className="text-sm font-semibold text-[#A17A1A]">
                   {isAr ? 'تقديم طلب عمل أو تأشيرة' : 'Apply as Manpower / Work Visa'}
                 </p>
-                <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0B172A] text-balance">
+                <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0A2540] text-balance">
                   {isAr
                     ? 'سجّل بياناتك للعمل في الكويت.'
                     : 'Submit your worker & visa application.'}
@@ -463,18 +463,18 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
               </div>
 
               <div className="space-y-2 border-t border-slate-200 pt-6 text-sm">
-                <p className="font-semibold text-[#0B172A]">
-                  {isAr ? 'مكتب التوظيف والتأشيرات – KMS' : 'KMS Recruitment & Visa Desk'}
+                <p className="font-semibold text-[#0A2540]">
+                  {isAr ? 'مكتب الكويت الرئيسي – KMS' : 'Kuwait Recruitment & Visa Desk'}
                 </p>
                 <p className="text-slate-600">
                   {COMPANY_CONTACT.ceoName[locale]} · {COMPANY_CONTACT.ceoTitle[locale]}
                 </p>
                 <p className="text-slate-600">
-                  {isAr ? 'واتساب التوظيف:' : 'Recruitment WhatsApp:'}{' '}
+                  {isAr ? 'واتساب الكويت:' : 'Kuwait WhatsApp:'}{' '}
                   <a
                     href={COMPANY_CONTACT.phoneHref}
                     dir="ltr"
-                    className="font-mono font-semibold text-[#0B172A] underline decoration-[#B4861C] underline-offset-4 hover:text-[#8F6812]"
+                    className="font-mono font-semibold text-[#0A2540] underline decoration-[#C59B27] underline-offset-4 hover:text-[#A17A1A]"
                   >
                     {COMPANY_CONTACT.phoneDisplay}
                   </a>
@@ -485,10 +485,29 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                     : 'Sun–Thu: 7:00 AM – 3:00 PM · Sat: 8:30 AM – 12:30 PM (Kuwait Time)'}
                 </p>
               </div>
+
+              <div className="space-y-2 border-t border-slate-200 pt-6 text-sm">
+                <p className="font-semibold text-[#0A2540]">
+                  {COMPANY_CONTACT.pakistanOffice.title[locale]}
+                </p>
+                <p className="text-slate-600">
+                  {COMPANY_CONTACT.pakistanOffice.address[locale]}
+                </p>
+                <p className="text-slate-600">
+                  {isAr ? 'اتصال / واتساب باكستان:' : 'Pakistan Call / WhatsApp:'}{' '}
+                  <a
+                    href={COMPANY_CONTACT.pakistanOffice.phoneHref}
+                    dir="ltr"
+                    className="font-mono font-semibold text-[#0A2540] underline decoration-[#C59B27] underline-offset-4 hover:text-[#A17A1A]"
+                  >
+                    {COMPANY_CONTACT.pakistanOffice.phoneDisplay}
+                  </a>
+                </p>
+              </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 lg:col-span-7">
-              <h3 className="font-display text-xl font-bold text-[#0B172A]">
+            <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 sm:p-8 lg:col-span-7">
+              <h3 className="font-display text-xl font-bold text-[#0A2540]">
                 {isAr ? 'نموذج التقديم للعمل والتأشيرة' : 'Candidate & Visa Application Form'}
               </h3>
 
@@ -505,8 +524,8 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                       </h4>
                       <p className="mt-2 text-sm leading-relaxed text-emerald-900">
                         {isAr
-                          ? 'اضغط أدناه لإرسال ملخص طلبك مباشرة عبر واتساب التوظيف وإرفاق السيرة الذاتية أو صورة جواز السفر / البطاقة المدنية.'
-                          : 'Click below to send your application summary directly to our recruitment WhatsApp and attach your CV, passport copy, or Kuwait Civil ID.'}
+                          ? 'اضغط أدناه لإرسال ملخص طلبك مباشرة إلى مكتب الكويت أو مكتب باكستان (يزمان، بهاولبور) عبر الواتساب مع إرفاق السيرة الذاتية أو جواز السفر / البطاقة المدنية.'
+                          : 'Send your application summary directly via WhatsApp to our Kuwait Desk or Pakistan Office (Yazman, Bahawalpur) and attach your CV, passport copy, or Kuwait Civil ID.'}
                       </p>
                       <div className="mt-5 flex flex-wrap gap-3">
                         <a
@@ -515,10 +534,21 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                           )}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 rounded-lg bg-[#0B172A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#142540] whitespace-nowrap shrink-0"
+                          className="inline-flex items-center gap-2 rounded-lg bg-[#0A2540] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#133860] whitespace-nowrap shrink-0"
                         >
-                          <MessageCircle className="h-4 w-4 text-[#E2B649]" />
-                          {isAr ? 'إرسال الطلب والمستندات عبر واتساب' : 'Send Application on WhatsApp'}
+                          <MessageCircle className="h-4 w-4 text-[#FBBF24]" />
+                          {isAr ? 'واتساب مكتب الكويت' : 'WhatsApp Kuwait Desk'}
+                        </a>
+                        <a
+                          href={`https://wa.me/${COMPANY_CONTACT.pakistanOffice.whatsappNumber}?text=${encodeURIComponent(
+                            submittedApp.whatsappMessage
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 rounded-lg border border-[#0A2540] bg-white px-4 py-2.5 text-xs font-semibold text-[#0A2540] hover:bg-slate-50 whitespace-nowrap shrink-0"
+                        >
+                          <MessageCircle className="h-4 w-4 text-[#A17A1A]" />
+                          {isAr ? 'واتساب مكتب باكستان' : 'WhatsApp Pakistan Office'}
                         </a>
                         <button
                           type="button"
@@ -551,7 +581,7 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                         value={form.fullName}
                         onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                         placeholder={isAr ? 'الاسم كما في جواز السفر' : 'Full name as on passport'}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0A2540] focus:outline-none focus:ring-2 focus:ring-[#0A2540]/15"
                       />
                     </div>
 
@@ -570,7 +600,7 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                         value={form.phone}
                         onChange={(e) => setForm({ ...form, phone: e.target.value })}
                         placeholder="+965 / +92 / +91 ..."
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0A2540] focus:outline-none focus:ring-2 focus:ring-[#0A2540]/15"
                       />
                     </div>
                   </div>
@@ -590,7 +620,7 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                         value={form.nationality}
                         onChange={(e) => setForm({ ...form, nationality: e.target.value })}
                         placeholder={isAr ? 'مثال: باكستاني، هندي، مصري...' : 'e.g., Pakistan, India, Nepal, Egypt'}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0A2540] focus:outline-none focus:ring-2 focus:ring-[#0A2540]/15"
                       />
                     </div>
 
@@ -605,7 +635,7 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                         id="cand-status"
                         value={form.currentStatus}
                         onChange={(e) => setForm({ ...form, currentStatus: e.target.value })}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0A2540] focus:outline-none focus:ring-2 focus:ring-[#0A2540]/15"
                       >
                         <option value="Inside Kuwait – Article 18 Transfer">
                           {isAr
@@ -638,7 +668,7 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                         id="cand-role"
                         value={form.role}
                         onChange={(e) => setForm({ ...form, role: e.target.value })}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0A2540] focus:outline-none focus:ring-2 focus:ring-[#0A2540]/15"
                       >
                         {OPEN_ROLES.map((r) => (
                           <option key={r.id} value={r.title.en}>
@@ -662,7 +692,7 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                         id="cand-exp"
                         value={form.experience}
                         onChange={(e) => setForm({ ...form, experience: e.target.value })}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0A2540] focus:outline-none focus:ring-2 focus:ring-[#0A2540]/15"
                       >
                         <option value="0–2 Years">{isAr ? '0 – 2 سنة' : '0–2 Years'}</option>
                         <option value="2–5 Years">{isAr ? '2 – 5 سنوات' : '2–5 Years'}</option>
@@ -681,7 +711,7 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                         id="cand-avail"
                         value={form.availability}
                         onChange={(e) => setForm({ ...form, availability: e.target.value })}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0A2540] focus:outline-none focus:ring-2 focus:ring-[#0A2540]/15"
                       >
                         <option value="Immediate">{isAr ? 'فوراً' : 'Immediate'}</option>
                         <option value="Within 2 Weeks">{isAr ? 'خلال أسبوعين' : 'Within 2 Weeks'}</option>
@@ -707,7 +737,7 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
                           ? 'مثال: خبرة 4 سنوات في أعمال الكهرباء، أحمل رخصة قيادة كويتية...'
                           : 'Example: 4 years GCC experience, valid Kuwait forklift license, passport valid until 2029...'
                       }
-                      className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0A2540] focus:outline-none focus:ring-2 focus:ring-[#0A2540]/15"
                     />
                   </div>
 
@@ -719,7 +749,7 @@ export function WorkerPortal({ locale }: WorkerPortalProps) {
 
                   <button
                     type="submit"
-                    className="rounded-lg bg-[#0B172A] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#142540] whitespace-nowrap"
+                    className="rounded-lg bg-[#0A2540] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#133860] whitespace-nowrap"
                   >
                     {isAr ? 'تقديم طلب العمل والتأشيرة' : 'Submit Manpower & Visa Application'}
                   </button>

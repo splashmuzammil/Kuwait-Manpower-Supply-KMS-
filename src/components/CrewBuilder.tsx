@@ -118,13 +118,13 @@ export function CrewBuilder({ locale, onApplyToQuote }: CrewBuilderProps) {
 
   return (
     <section id="crew-builder" className="border-y border-slate-200 bg-white py-20 lg:py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold text-[#8F6812]">
+            <p className="text-sm font-semibold text-[#A17A1A]">
               {isAr ? 'مخطط الطاقم التفاعلي' : 'Interactive Crew & Mobilization Planner'}
             </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0B172A] text-balance sm:text-4xl">
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0A2540] text-balance sm:text-4xl">
               {isAr
                 ? 'صمّم فريق العمالة المطلوب واحصل على عرض فوري.'
                 : 'Build your exact labor crew in 30 seconds.'}
@@ -140,7 +140,7 @@ export function CrewBuilder({ locale, onApplyToQuote }: CrewBuilderProps) {
             <button
               type="button"
               onClick={resetCrew}
-              className="inline-flex items-center gap-1.5 self-start text-xs font-semibold text-slate-500 transition-colors hover:text-[#0B172A] sm:self-auto whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 self-start text-xs font-semibold text-slate-500 transition-colors hover:text-[#0A2540] sm:self-auto whitespace-nowrap"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               {isAr ? 'إعادة ضبط الأعداد' : 'Clear counts'}
@@ -159,12 +159,12 @@ export function CrewBuilder({ locale, onApplyToQuote }: CrewBuilderProps) {
                     key={role.id}
                     className={`flex items-center justify-between gap-3 rounded-lg border px-4 py-3 transition-colors ${
                       qty > 0
-                        ? 'border-[#0B172A] bg-[#F8FAFC]'
+                        ? 'border-[#0A2540] bg-[#F8FAFC]'
                         : 'border-slate-200 bg-white hover:border-slate-300'
                     }`}
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[#0B172A]">
+                      <p className="truncate text-sm font-semibold text-[#0A2540]">
                         {role.label[locale]}
                       </p>
                       <p className="text-xs text-slate-500">
@@ -188,14 +188,14 @@ export function CrewBuilder({ locale, onApplyToQuote }: CrewBuilderProps) {
                       >
                         <Minus className="h-3.5 w-3.5" />
                       </button>
-                      <span className="w-7 text-center font-mono text-sm font-semibold text-[#0B172A] tabular-nums">
+                      <span className="w-7 text-center font-mono text-sm font-semibold text-[#0A2540] tabular-nums">
                         {qty}
                       </span>
                       <button
                         type="button"
                         onClick={() => adjustRole(role.id, 1)}
                         aria-label={`${isAr ? 'زيادة' : 'Increase'} ${role.label[locale]}`}
-                        className="flex h-8 w-8 items-center justify-center rounded-md border border-[#0B172A] bg-[#0B172A] text-white transition-colors hover:bg-[#142540]"
+                        className="flex h-8 w-8 items-center justify-center rounded-md border border-[#0A2540] bg-[#0A2540] text-white transition-colors hover:bg-[#133860]"
                       >
                         <Plus className="h-3.5 w-3.5" />
                       </button>
@@ -218,7 +218,7 @@ export function CrewBuilder({ locale, onApplyToQuote }: CrewBuilderProps) {
                   id="builder-zone"
                   value={zoneId}
                   onChange={(e) => setZoneId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0A2540] focus:outline-none focus:ring-2 focus:ring-[#0A2540]/15"
                 >
                   {KUWAIT_ZONES.map((zone) => (
                     <option key={zone.id} value={zone.id}>
@@ -240,8 +240,8 @@ export function CrewBuilder({ locale, onApplyToQuote }: CrewBuilderProps) {
                       onClick={() => setDuration(opt.value)}
                       className={`truncate rounded-md px-2 py-2 text-[11px] font-semibold transition-colors ${
                         duration === opt.value
-                          ? 'bg-white text-[#0B172A] shadow-sm'
-                          : 'text-slate-600 hover:text-[#0B172A]'
+                          ? 'bg-white text-[#0A2540] shadow-sm'
+                          : 'text-slate-600 hover:text-[#0A2540]'
                       }`}
                     >
                       {opt.label[locale]}
@@ -260,7 +260,7 @@ export function CrewBuilder({ locale, onApplyToQuote }: CrewBuilderProps) {
                       type="checkbox"
                       checked={includeHousing}
                       onChange={(e) => setIncludeHousing(e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 accent-[#0B172A]"
+                      className="h-4 w-4 rounded border-slate-300 accent-[#0A2540]"
                     />
                     <span>{isAr ? 'سكن العمال' : 'Worker Accommodation'}</span>
                   </label>
@@ -269,7 +269,7 @@ export function CrewBuilder({ locale, onApplyToQuote }: CrewBuilderProps) {
                       type="checkbox"
                       checked={includeTransport}
                       onChange={(e) => setIncludeTransport(e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 accent-[#0B172A]"
+                      className="h-4 w-4 rounded border-slate-300 accent-[#0A2540]"
                     />
                     <span>{isAr ? 'نقل يومي للموقع' : 'Daily Site Transport'}</span>
                   </label>
@@ -278,7 +278,7 @@ export function CrewBuilder({ locale, onApplyToQuote }: CrewBuilderProps) {
                       type="checkbox"
                       checked={includePpe}
                       onChange={(e) => setIncludePpe(e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 accent-[#0B172A]"
+                      className="h-4 w-4 rounded border-slate-300 accent-[#0A2540]"
                     />
                     <span>{isAr ? 'معدات السلامة (PPE)' : 'Safety PPE Kit'}</span>
                   </label>
@@ -288,9 +288,9 @@ export function CrewBuilder({ locale, onApplyToQuote }: CrewBuilderProps) {
           </div>
 
           {/* Right: Live Mobilization Summary */}
-          <div className="flex flex-col justify-between rounded-xl bg-[#0B172A] p-6 text-white sm:p-8 lg:col-span-5">
+          <div className="flex flex-col justify-between rounded-2xl bg-gradient-to-br from-[#0A2540] via-[#0F3559] to-[#071A2E] shadow-xl p-6 text-white sm:p-8 lg:col-span-5">
             <div>
-              <p className="text-xs font-semibold text-[#E2B649]">
+              <p className="text-xs font-semibold text-[#FBBF24]">
                 {isAr ? 'ملخص التعبئة المباشر' : 'Live Mobilization Summary'}
               </p>
 
@@ -299,7 +299,7 @@ export function CrewBuilder({ locale, onApplyToQuote }: CrewBuilderProps) {
                   <dt className="text-xs text-slate-300">
                     {isAr ? 'إجمالي العمالة' : 'Total Headcount'}
                   </dt>
-                  <dd className="mt-1 font-mono text-3xl font-semibold text-[#E2B649] tabular-nums">
+                  <dd className="mt-1 font-mono text-3xl font-semibold text-[#FBBF24] tabular-nums">
                     {summary.totalWorkers}
                   </dd>
                 </div>
@@ -331,7 +331,7 @@ export function CrewBuilder({ locale, onApplyToQuote }: CrewBuilderProps) {
                   {summary.activeRoles.map((item) => (
                     <li key={item.id} className="flex items-center justify-between gap-3">
                       <span className="text-slate-200">{item.label[locale]}</span>
-                      <span className="font-mono font-semibold text-[#E2B649] tabular-nums">
+                      <span className="font-mono font-semibold text-[#FBBF24] tabular-nums">
                         ×{item.qty}
                       </span>
                     </li>
@@ -347,7 +347,7 @@ export function CrewBuilder({ locale, onApplyToQuote }: CrewBuilderProps) {
 
               <ul className="mt-6 space-y-2 border-t border-white/15 pt-5 text-xs text-slate-300">
                 <li className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E2B649]" />
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FBBF24]" />
                   <span>
                     {isAr
                       ? 'إقامة مادة 18 سارية ورواتب بنكية نظامية'
@@ -355,7 +355,7 @@ export function CrewBuilder({ locale, onApplyToQuote }: CrewBuilderProps) {
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E2B649]" />
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FBBF24]" />
                   <span>
                     {isAr
                       ? 'ضمان استبدال مجاني خلال 24–48 ساعة'
@@ -377,7 +377,7 @@ export function CrewBuilder({ locale, onApplyToQuote }: CrewBuilderProps) {
                     summaryNote: summary.noteText,
                   })
                 }
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#E2B649] px-5 py-3 text-sm font-bold text-[#06101F] transition-colors hover:bg-[#ecc565] disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#FBBF24] px-5 py-3 text-sm font-bold text-[#071A2E] transition-colors hover:bg-[#FCD34D] disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
               >
                 {isAr ? 'إرسال الخطة إلى نموذج السعر' : 'Pre-Fill Quote Form With This Crew'}
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -389,7 +389,7 @@ export function CrewBuilder({ locale, onApplyToQuote }: CrewBuilderProps) {
                 rel="noopener noreferrer"
                 className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/15 whitespace-nowrap"
               >
-                <MessageCircle className="h-4 w-4 text-[#E2B649]" aria-hidden="true" />
+                <MessageCircle className="h-4 w-4 text-[#FBBF24]" aria-hidden="true" />
                 {isAr ? 'إرسال الطاقم فوراً عبر واتساب' : 'Send Crew Plan on WhatsApp'}
               </a>
             </div>

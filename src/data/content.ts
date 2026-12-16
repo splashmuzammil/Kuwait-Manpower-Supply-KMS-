@@ -70,6 +70,13 @@ export const COMPANY_CONTACT = {
   whatsappNumber: '96541028255',
   ceoEmail: 'ceo@kuwaitmanpowersupply.com',
   infoEmail: 'info@kuwaitmanpowersupply.com',
+  pakistanOffice: {
+    title: { en: 'Pakistan Office', ar: 'مكتب باكستان' },
+    address: { en: 'Yazman, Bahawalpur, Pakistan', ar: 'يزمان، بهاولبور، باكستان' },
+    phoneDisplay: '+92 321 7573714',
+    phoneHref: 'tel:+923217573714',
+    whatsappNumber: '923217573714',
+  },
 } as const;
 
 export const KUWAIT_ZONES: { id: string; label: Record<Locale, string> }[] = [
@@ -1132,10 +1139,11 @@ export function generateCompanyProfileText(requester: {
     'EXECUTIVE CONTACT',
     '--------------------------------------------------------------------',
     'CEO:                Waqas Chauhdry',
-    'Direct / WhatsApp:  +965 4102 8255',
+    'Kuwait Office:      +965 4102 8255 (Direct / WhatsApp)',
+    'Pakistan Office:    Yazman, Bahawalpur | +92 321 7573714',
     'CEO Email:          ceo@kuwaitmanpowersupply.com',
     'Operations Email:   info@kuwaitmanpowersupply.com',
-    'Service Coverage:   All 6 Governorates of Kuwait',
+    'Service Coverage:   All 6 Governorates of Kuwait & Pakistan Sourcing Desk',
     '',
     'LABOR SUPPLY CATEGORIES',
     '--------------------------------------------------------------------',

@@ -58,31 +58,31 @@ export function ProfileModal({ isOpen, onClose, locale }: ProfileModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#06101F]/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#071A2E]/75 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="profile-modal-title"
       onClick={handleClose}
     >
       <div
-        className="relative w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-2xl sm:p-8"
+        className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-sm p-6 shadow-2xl sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={handleClose}
           aria-label={isAr ? 'إغلاق' : 'Close dialog'}
-          className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-[#0B172A] rtl:right-auto rtl:left-4"
+          className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-[#0A2540] rtl:right-auto rtl:left-4"
         >
           <X className="h-5 w-5" />
         </button>
 
-        <p className="text-xs font-medium text-[#8F6812]">
+        <p className="text-xs font-medium text-[#A17A1A]">
           {isAr ? 'ملف القدرات والاعتمادات' : 'Corporate Dossier · KMS'}
         </p>
         <h3
           id="profile-modal-title"
-          className="mt-1.5 text-xl font-bold tracking-tight text-[#0B172A]"
+          className="mt-1.5 text-xl font-bold tracking-tight text-[#0A2540]"
         >
           {isAr
             ? 'تحميل ملف شركة الكويت لتوريد الأيدي العاملة'
@@ -117,7 +117,7 @@ export function ProfileModal({ isOpen, onClose, locale }: ProfileModalProps) {
                         company: company.trim(),
                       })
                     }
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#0B172A] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#142540] whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#0A2540] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#133860] whitespace-nowrap shrink-0"
                   >
                     <Download className="h-4 w-4" />
                     {isAr ? 'تنزيل مرة أخرى' : 'Download Again'}
@@ -145,7 +145,7 @@ export function ProfileModal({ isOpen, onClose, locale }: ProfileModalProps) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={isAr ? 'مثال: أحمد الصباح' : 'e.g., Khalid Al-Mutairi'}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0A2540] focus:outline-none focus:ring-2 focus:ring-[#0A2540]/15"
               />
             </div>
 
@@ -159,7 +159,7 @@ export function ProfileModal({ isOpen, onClose, locale }: ProfileModalProps) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@company.com"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0A2540] focus:outline-none focus:ring-2 focus:ring-[#0A2540]/15"
               />
             </div>
 
@@ -173,7 +173,7 @@ export function ProfileModal({ isOpen, onClose, locale }: ProfileModalProps) {
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
                 placeholder={isAr ? 'اسم المؤسسة أو الشركة' : 'Organization name'}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B172A] focus:outline-none focus:ring-2 focus:ring-[#0B172A]/15"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0A2540] focus:outline-none focus:ring-2 focus:ring-[#0A2540]/15"
               />
             </div>
 
@@ -185,7 +185,7 @@ export function ProfileModal({ isOpen, onClose, locale }: ProfileModalProps) {
 
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0B172A] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#142540] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B172A] whitespace-nowrap"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0A2540] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#133860] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A2540] whitespace-nowrap"
             >
               <Download className="h-4 w-4" />
               {isAr ? 'تنزيل ملف الشركة الآن' : 'Download Corporate Profile'}
